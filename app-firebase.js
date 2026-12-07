@@ -302,7 +302,7 @@
     json: function (prompt, opt) {
       var key = shopData && shopData.ai_key;
       if (!key) { var e0 = new Error('no key'); e0.code = 'no_key'; return Promise.reject(e0); }
-      var first = (shopData.ai_model || '').trim();
+      var first = (shopData.ai_model || '').trim(); if (first === 'gemini-3.5-flash') first = '';
       var list = (first ? [first] : []).concat(MODELS.filter(function (m) { return m !== first; }));
       var lastErr = null;
       return blobToDataURL(opt.images[0], 1400, 0.85).then(function (d) {
@@ -326,7 +326,7 @@
               var e = new Error(em); e.status = r.status; e.userMsg = '(' + model + ') ' + em.slice(0, 180);
               if (r.status === 429) e.code = 'rate_limited';
               lastErr = e;
-              if (r.status === 404 || (r.status === 400 && /model|not found|not supported/i.test(em)) || (r.status === 403 && /model/i.test(em) && !/api key|API_KEY/i.test(em))) return tryModel(i + 1);
+              if (r.status === 404 || r.status === 429 || r.status >= 500 || /high demand|overloaded|unavailable/i.test(em) || (r.status === 400 && /model|not found|not supported/i.test(em)) || (r.status === 403 && /model/i.test(em) && !/api key|API_KEY/i.test(em))) return tryModel(i + 1);
               throw e;
             });
           }, function (ne) { var e = new Error('net'); e.userMsg = 'Net se jud nahi paaye (' + ((ne && ne.message) || '') + ')'; throw e; });
