@@ -158,7 +158,8 @@ label{display:block;font-size:16px;font-weight:700;color:var(--mut);margin:12px 
 
 <!-- naya bill -->
 <style>
-#snap{width:100%;min-height:62px;font-size:20px;background:var(--blub);border:1.5px dashed var(--goldt);color:var(--goldt)}
+#snap,#snapg{flex:1 1 0;min-height:62px;font-size:18px;background:var(--blub);border:1.5px dashed var(--goldt);color:var(--goldt)}
+.snaprow{display:flex;gap:8px}.snaplbl{font-size:15px;font-weight:700;color:var(--mut);margin:0 2px 6px}
 #ci{padding:10px 12px;border-radius:12px;font-weight:700;display:none;margin-top:8px}
 .big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .big3 button{min-height:62px;font-size:17px;line-height:1.2;padding:6px}
@@ -174,7 +175,9 @@ label{display:block;font-size:16px;font-weight:700;color:var(--mut);margin:12px 
 <div class="ov" id="nb"><div class="sh">
   <h2>+ Naya bill</h2>
   <input type="file" id="f1" accept="image/*" capture="environment" hidden>
-  <button id="snap">📷 Bill ki photo se bharein</button>
+  <input type="file" id="f1g" accept="image/*" hidden>
+  <div class="snaplbl">Bill ki photo se bharein</div>
+  <div class="snaprow"><button id="snap">📷 Camera</button><button id="snapg">🖼 Gallery</button></div>
   <div class="msg" id="nbm"></div>
   <label for="nm">Grahak ka naam <span style="color:var(--due)">*</span></label><input id="nm" autocomplete="off">
   <label for="am">Bill amount (₹) <span style="color:var(--due)">*</span></label><input id="am" inputmode="decimal" autocomplete="off">
@@ -232,6 +235,7 @@ label{display:block;font-size:16px;font-weight:700;color:var(--mut);margin:12px 
   <div class="dl" id="dsi"></div>
   <div class="hist" id="dsh"></div>
   <input type="file" id="f2" accept="image/*" capture="environment" hidden>
+  <input type="file" id="f2g" accept="image/*" hidden>
   <div class="msg" id="dsm"></div>
   <div class="grid2" id="dsb"></div>
 </div></div>
@@ -705,6 +709,8 @@ $('add').onclick=()=>{
 };
 $('nbx').onclick=()=>sheet('nb',false);
 $('snap').onclick=()=>$('f1').click();
+$('snapg').onclick=()=>$('f1g').click();
+$('f1g').onchange=e=>$('f1').onchange(e);
 $('f1').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   try{blob=await toBlob(f)}catch(_){msg('nbm','Photo nahi khuli, phir se lein.','bad');return}
@@ -827,11 +833,12 @@ function drawDetail(){
   add(b.done?'↩ Delivery baaki karein':'✔ Deliver ho gaya',b.done?'':'p',()=>{upd(b.id,{done:!b.done})});
   if(ckey(b))add('👤 Grahak ki summary','',()=>{sheet('ds',false);openCust(ckey(b))},1);
   if(b.img)add('🖼 Photo dekhein','',()=>showImg(b.img));
-  else add('📷 Photo jodein','',()=>$('f2').click());
+  else{add('📷 Camera se photo','',()=>$('f2').click());add('🖼 Gallery se photo','',()=>$('f2g').click())}
   if(pays(b).length){const x=add('↩ Aakhri payment hatayein','',null);twoTap(x,'↩ Aakhri payment hatayein',()=>upd(b.id,{pays:pays(b).slice(0,-1)}))}
   const del=add('🗑 Bill delete karein','',()=>askDel(b.id));del.style.color='var(--due)';
   add('Band karein','',()=>sheet('ds',false),1);
 }
+$('f2g').onchange=e=>$('f2').onchange(e);
 $('f2').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';const b=find(curId);if(!f||!b)return;
   if(!assets)return msg('dsm','Photo save karne ki suvidha uplabdh nahi hai.','bad');
