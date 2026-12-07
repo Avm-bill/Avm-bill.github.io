@@ -367,8 +367,8 @@ label{display:block;font-size:16px;font-weight:700;color:var(--mut);margin:12px 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="config.js?v=8"></script>
-<script src="app-firebase.js?v=8"></script>
+<script src="config.js?v=9"></script>
+<script src="app-firebase.js?v=9"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 {
@@ -720,7 +720,7 @@ $('f1').onchange=async e=>{
     const r=await sample.json('This is a photo of a bill from an Indian shop. Extract the following and reply with JSON only, nothing else: {"bill_no":"","name":"customer name","mobile":"10-digit mobile number, digits only","amount":"total bill amount, number only"}. Use an empty string for anything not found.',{images:[blob],cache:false});
     $('no').value=r.bill_no||'';$('nm').value=r.name||'';$('mb').value=digits(r.mobile).slice(-10);$('am').value=String(r.amount||'').replace(/[^\d.]/g,'');ciUp();nbHNote();
     msg('nbm','✔ Bhar gaya — ek baar jaanch lein.','good');
-  }catch(err){msg('nbm',err&&err.code==='rate_limited'?'Thodi der baad phir koshish karein, abhi haath se bharein.':'Photo padh nahi paaye, haath se bharein. (Photo phir bhi save hogi)','bad')}
+  }catch(err){msg('nbm',err&&err.code==='rate_limited'?'Thodi der baad phir koshish karein, abhi haath se bharein.':'Photo padh nahi paaye, haath se bharein. (Photo phir bhi save hogi)'+(err&&err.userMsg?' — Galti: '+err.userMsg:''),'bad')}
 };
 function ciUp(){
   const box=$('ci'),nm=norm($('nm').value),mb=digits($('mb').value);
