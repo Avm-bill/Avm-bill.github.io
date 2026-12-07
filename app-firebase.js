@@ -202,7 +202,7 @@
             '<input id="gshop" placeholder="Jaise: Sharma Kirana Store" autocomplete="off"><button class="g" id="gcreate">✅ Dukaan banayein</button><button id="glo">Logout</button>');
           $('gcreate').onclick = function () {
             var n = $('gshop').value.trim() || 'Meri Dukaan';
-            shopRef.set({ name: n, owner: u.uid, ownerEmail: low(uEmail), emails: [], members: [], ai_key: '', ai_model: C.geminiModel || 'gemini-3.5-flash', created: Date.now() })
+            shopRef.set({ name: n, owner: u.uid, ownerEmail: low(uEmail), emails: [], members: [], ai_key: '', ai_model: C.geminiModel || 'gemini-3.7-flash', created: Date.now() })
               .then(function () { location.reload(); })
               .catch(function (e) { $('gerr').textContent = errText(e) + '\nFirestore rules me malik ka login code sahi daala hai? (SETUP.md ka Step 4)'; });
           };
@@ -297,28 +297,45 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 5000);
   }
 
+  var MODELS = ['gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-flash-latest'];
   var sample = {
     json: function (prompt, opt) {
       var key = shopData && shopData.ai_key;
       if (!key) { var e0 = new Error('no key'); e0.code = 'no_key'; return Promise.reject(e0); }
-      var model = (shopData.ai_model || C.geminiModel || 'gemini-3.5-flash').trim();
+      var first = (shopData.ai_model || '').trim();
+      var list = (first ? [first] : []).concat(MODELS.filter(function (m) { return m !== first; }));
+      var lastErr = null;
       return blobToDataURL(opt.images[0], 1400, 0.85).then(function (d) {
-        return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-          body: JSON.stringify({
-            contents: [{ parts: [{ inlineData: { mimeType: 'image/jpeg', data: d.split(',')[1] } }, { text: prompt }] }],
-            generationConfig: { responseMimeType: 'application/json', temperature: 0 }
-          })
+        var body = JSON.stringify({
+          contents: [{ parts: [{ inlineData: { mimeType: 'image/jpeg', data: d.split(',')[1] } }, { text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json', temperature: 0 }
         });
-      }).then(function (r) {
-        if (r.status === 429) { var e1 = new Error('rate'); e1.code = 'rate_limited'; throw e1; }
-        if (!r.ok) throw new Error('AI error ' + r.status);
-        return r.json();
+        function tryModel(i) {
+          if (i >= list.length) throw lastErr || new Error('AI se jawab nahi aaya');
+          var model = list[i];
+          return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
+            method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key.trim() }, body: body
+          }).then(function (r) {
+            return r.text().then(function (txt) {
+              var j = null; try { j = JSON.parse(txt); } catch (_) {}
+              if (r.ok) {
+                if (shopData.ai_model !== model && user && shopData.owner === user.uid) shopRef.update({ ai_model: model }).catch(function () {});
+                return j;
+              }
+              var em = (j && j.error && (j.error.message || j.error.status)) || ('HTTP ' + r.status);
+              var e = new Error(em); e.status = r.status; e.userMsg = '(' + model + ') ' + em.slice(0, 180);
+              if (r.status === 429) e.code = 'rate_limited';
+              lastErr = e;
+              if (r.status === 404 || (r.status === 400 && /model|not found|not supported/i.test(em)) || (r.status === 403 && /model/i.test(em) && !/api key|API_KEY/i.test(em))) return tryModel(i + 1);
+              throw e;
+            });
+          }, function (ne) { var e = new Error('net'); e.userMsg = 'Net se jud nahi paaye (' + ((ne && ne.message) || '') + ')'; throw e; });
+        }
+        return tryModel(0);
       }).then(function (j) {
         var parts = (((j.candidates || [])[0] || {}).content || {}).parts || [];
         var t = parts.map(function (p) { return p.text || ''; }).join('').replace(/^```(json)?/i, '').replace(/```$/, '').trim();
-        return JSON.parse(t);
+        try { return JSON.parse(t); } catch (_) { var e = new Error('bad json'); e.userMsg = 'AI ka jawab samajh nahi aaya: ' + t.slice(0, 80); throw e; }
       });
     }
   };
@@ -346,7 +363,7 @@
     if (!isOwner()) return;
     if (document.activeElement !== $('sname')) $('sname').value = shopData.name || '';
     if (document.activeElement !== $('skey')) $('skey').value = shopData.ai_key || '';
-    if (document.activeElement !== $('smodel')) $('smodel').value = shopData.ai_model || C.geminiModel || 'gemini-3.5-flash';
+    if (document.activeElement !== $('smodel')) $('smodel').value = shopData.ai_model || C.geminiModel || 'gemini-3.7-flash';
     var L = $('sstaff'); L.textContent = '';
     var em = (shopData.emails || []).map(function (x) { return { v: x, f: 'emails', t: x }; })
       .concat((shopData.members || []).map(function (x) { return { v: x, f: 'members', t: 'Code: ' + x.slice(0, 6) + '…' + x.slice(-4) }; }));
@@ -375,7 +392,7 @@
   };
   $('ssave').onclick = function () {
     var keyChanged = ($('skey').value.trim() !== (shopData.ai_key || '')) || ($('smodel').value.trim() !== (shopData.ai_model || ''));
-    shopRef.update({ name: $('sname').value.trim() || 'Meri Dukaan', ai_key: $('skey').value.trim(), ai_model: $('smodel').value.trim() || 'gemini-3.5-flash' })
+    shopRef.update({ name: $('sname').value.trim() || 'Meri Dukaan', ai_key: $('skey').value.trim(), ai_model: $('smodel').value.trim() || 'gemini-3.7-flash' })
       .then(function () {
         setMsg('✔ Save ho gaya.' + (keyChanged ? ' App dobara khul raha hai…' : ''));
         if (keyChanged) setTimeout(function () { location.reload(); }, 1200);

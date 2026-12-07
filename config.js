@@ -17,5 +17,5 @@ window.APP_CONFIG = {
   },
 
   // Bill ki photo padhne wala Gemini model (Settings me bhi badal sakte hain)
-  geminiModel: "gemini-3.5-flash"
+  geminiModel: "gemini-3.7-flash"
 };
