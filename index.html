@@ -264,6 +264,16 @@ label{display:block;font-size:16px;font-weight:700;color:var(--mut);margin:12px 
   <button id="rsx" style="width:100%">Band karein</button>
 </div></div>
 
+<!-- saman vaapsi -->
+<div class="ov" id="rv"><div class="sh">
+  <h2>↩ Saman vaapsi</h2>
+  <div class="dl" id="rvi"></div>
+  <label for="rvd">Kaunsa saman wapas aaya?</label><input id="rvd" placeholder="Jaise: 2 packet biscuit, 1 tel ka dabba" autocomplete="off">
+  <label for="rva">Kitne ka saman? (₹)</label><input id="rva" inputmode="decimal" autocomplete="off">
+  <div class="msg" id="rvn"></div>
+  <div class="row"><button id="rvx">Radd karein</button><button class="p" id="rvs">✅ Vaapsi save karein</button></div>
+</div></div>
+
 <!-- calendar -->
 <style>
 .cm{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}
@@ -379,8 +389,8 @@ label{display:block;font-size:16px;font-weight:700;color:var(--mut);margin:12px 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="config.js?v=12"></script>
-<script src="app-firebase.js?v=12"></script>
+<script src="config.js?v=13"></script>
+<script src="app-firebase.js?v=13"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 {
@@ -390,7 +400,10 @@ const R=n=>'₹'+(Math.round((+n||0)*100)/100).toLocaleString('en-IN');
 const r2=n=>Math.round((+n||0)*100)/100;
 const pays=b=>Array.isArray(b.pays)?b.pays:[];
 const got=b=>pays(b).reduce((s,p)=>s+(+p.a||0),0);
-const bal=b=>r2((+b.amount||0)-got(b));
+const rets=b=>Array.isArray(b.rets)?b.rets:[];
+const retAmt=b=>rets(b).reduce((s,r)=>s+(+r.a||0),0);
+const net=b=>Math.max(0,r2((+b.amount||0)-retAmt(b)));
+const bal=b=>r2(net(b)-got(b));
 const due=b=>Math.max(0,bal(b));
 const mode=m=>/Cash|cash/i.test(m||'')?'Cash':'Online';
 const norm=s=>String(s||'').replace(/\s+/g,'').toLowerCase();
@@ -419,14 +432,14 @@ function payWithSettle(b,a,m,more){
   spread.forEach(([o,put])=>upd(o.id,{pays:[...pays(o),{a:put,m,t,via:b.no||'-'}],due_on:due(o)-put>0.009?(o.due_on||null):null}));
   return{thisA,spread};
 }
-function paidAt(b){const am=+b.amount||0;if(!am)return null;let s=0;for(const p of [...pays(b)].sort((x,y)=>(x.t||0)-(y.t||0))){s+=+p.a||0;if(s>=am-0.009)return p.t||b.ts}return null}
-function timely(b){const am=+b.amount||0;if(!am)return'na';const dl=d0(b.due_on||(b.ts+7*864e5))+864e5,pa=paidAt(b);if(pa!==null)return pa<dl?'on':'late';return Date.now()>=dl?'late':'open'}
+function paidAt(b){const am=net(b);if(!am)return null;let s=0;for(const p of [...pays(b)].sort((x,y)=>(x.t||0)-(y.t||0))){s+=+p.a||0;if(s>=am-0.009)return p.t||b.ts}return null}
+function timely(b){const am=net(b);if(!am)return'na';const dl=d0(b.due_on||(b.ts+7*864e5))+864e5,pa=paidAt(b);if(pa!==null)return pa<dl?'on':'late';return Date.now()>=dl?'late':'open'}
 function score(list){let on=0,late=0,open=0,days=0,paidN=0,same=0;list.forEach(b=>{const t=timely(b);if(t==='on')on++;else if(t==='late')late++;else if(t==='open')open++;const pa=paidAt(b);if(pa!==null){paidN++;const d=Math.max(0,Math.round((d0(pa)-d0(b.ts))/864e5));days+=d;if(d===0)same++}});
   const pct=on+late?Math.round(on*100/(on+late)):null;return{on,late,open,pct,avgDays:paidN?Math.round(days*10/paidN)/10:null,same,paidN,
   label:pct===null?['Abhi data kam hai','var(--mut)']:pct>=80?['👍 Achha — time par deta hai','var(--ok)']:pct>=50?['🙂 Theek — kabhi kabhi der','var(--pt)']:['⚠️ Aksar der se deta hai','var(--due)']}}
 function customers(){const m={};bills.forEach(b=>{const k=ckey(b)||('#'+b.id);const o=m[k]||(m[k]={k,name:'',mobile:'',bills:[],amt:0,paid:0,due:0,last:0,first:Infinity,days:new Set()});
   o.bills.push(b);if(b.ts>=o.last){o.last=b.ts;if(b.name)o.name=b.name}if(!o.name&&b.name)o.name=b.name;if(b.mobile&&!o.mobile)o.mobile=String(b.mobile);
-  o.first=Math.min(o.first,b.ts);o.amt+=+b.amount||0;o.paid+=got(b);o.due+=due(b);o.days.add(d0(b.ts))});return Object.values(m).map(o=>({...o,cnt:o.bills.length,name:o.name||'Naam nahi'}))}
+  o.first=Math.min(o.first,b.ts);o.amt+=net(b);o.paid+=got(b);o.due+=due(b);o.days.add(d0(b.ts))});return Object.values(m).map(o=>({...o,cnt:o.bills.length,name:o.name||'Naam nahi'}))}
 function custWaText(c){const nm=(c.name||'').trim(),hi='Namaste'+(nm&&nm!=='Naam nahi'?' '+nm+' ji':'')+',\n';const D=c.bills.filter(b=>due(b)>0).sort((a,b)=>a.ts-b.ts);
   if(!D.length)return hi+shopName()+' se: aapka koi bhugtaan baaki nahi hai. Saath dene ke liye dhanyavaad 🙏';
   return hi+shopName()+' se yaad dila rahe hain, aapka kul '+R(c.due)+' baaki hai:\n'+D.map(b=>'• Bill #'+(b.no||'-')+' ('+dt(b.ts)+'): '+R(due(b))).join('\n')+'\nKripya jald bhugtaan kar dein. Dhanyavaad 🙏'}
@@ -434,8 +447,8 @@ function telOf(m){const d=digits(m);return d.length===10?'+91'+d:(d.length===12&
 function waNum(m){const d=digits(m);return d.length===10?'91'+d:d}
 function shopName(){return window.__shopName||'hamari dukaan'}
 function waText(b){const nm=(b.name||'').trim(),hi='Namaste'+(nm?' '+nm+' ji':'')+',\n';
-  if(due(b)>0)return hi+shopName()+' se yaad dila rahe hain: aapka bill #'+(b.no||'-')+' ('+dt(b.ts)+') ka '+R(due(b))+' baaki hai'+(got(b)>0?' (bill '+R(b.amount)+', aaya '+R(got(b))+')':'')+'.\nKripya jald bhugtaan kar dein. Dhanyavaad 🙏';
-  return hi+shopName()+' se aapka bill #'+(b.no||'-')+' '+R(b.amount)+' ka poora bhugtaan mil gaya hai. Dhanyavaad 🙏'}
+  if(due(b)>0)return hi+shopName()+' se yaad dila rahe hain: aapka bill #'+(b.no||'-')+' ('+dt(b.ts)+') ka '+R(due(b))+' baaki hai'+(got(b)>0||retAmt(b)>0?' (bill '+R(net(b))+', aaya '+R(got(b))+')':'')+'.\nKripya jald bhugtaan kar dein. Dhanyavaad 🙏';
+  return hi+shopName()+' se aapka bill #'+(b.no||'-')+' '+R(net(b))+' ka poora bhugtaan mil gaya hai. Dhanyavaad 🙏'}
 function waLink(m,text,cls,label){if(digits(m).length<10)return null;const a=el('a',cls,label||'💬');a.href='https://wa.me/'+waNum(m)+'?text='+encodeURIComponent(text);a.target='_blank';a.rel='noopener';a.setAttribute('aria-label','WhatsApp '+m);a.onclick=e=>e.stopPropagation();return a}
 function callLink(m,cls,label){if(!digits(m))return null;const a=el('a',cls,label||'📞');a.href='tel:'+telOf(m);a.setAttribute('aria-label','Call '+m);a.onclick=e=>e.stopPropagation();return a}
 const kind=b=>!(+b.amount)?'g':due(b)<=0?'k':got(b)>0?'h':'d';
@@ -448,8 +461,9 @@ function promise(b){
 /* ---------- list ---------- */
 function statusChips(b,box){
   const k=kind(b);
-  box.appendChild(el('span','chip '+k,k==='g'?'Rakam nahi daali':k==='k'?(bal(b)<0?'Poora aaya (+'+R(-bal(b))+')':'✓ Poora paisa aaya'):k==='h'?R(got(b))+' aaya · '+R(due(b))+' baaki':'Paisa baaki '+R(due(b))));
+  box.appendChild(el('span','chip '+k,k==='g'?'Rakam nahi daali':k==='k'?(bal(b)<0?(retAmt(b)>0?'Grahak ko '+R(-bal(b))+' wapas dena':'Poora aaya (+'+R(-bal(b))+')'):'✓ Poora paisa aaya'):k==='h'?R(got(b))+' aaya · '+R(due(b))+' baaki':'Paisa baaki '+R(due(b))));
   box.appendChild(el('span','chip '+(b.done?'k':'w'),b.done?'✓ Deliver':'Delivery baaki'));
+  if(retAmt(b)>0)box.appendChild(el('span','chip w','↩ Vaapsi −'+R(retAmt(b))));
 }
 let viewDay=null;
 const vd=()=>viewDay!==null?viewDay:d0(Date.now());
@@ -462,7 +476,7 @@ function render(){
   $('vbar').classList.toggle('on',!isT);$('vbt').textContent='📅 '+new Date(vd()).toLocaleDateString('en-IN',{day:'numeric',month:'long'})+' ka hisaab';
   $('t1l').textContent=isT?'Aaj ke bill':'Din ke bill';$('t2l').textContent=isT?'Aaj aaya':'Din me aaya';
   const T=bills.filter(b=>inView(b.ts)),TP=bills.flatMap(b=>pays(b).filter(p=>inView(p.t||b.ts)));
-  $('t1').textContent=T.length+(T.length===1?' bill':' bill');$('t1s').textContent=R(T.reduce((s,b)=>s+(+b.amount||0),0));
+  $('t1').textContent=T.length+(T.length===1?' bill':' bill');$('t1s').textContent=R(T.reduce((s,b)=>s+net(b),0));
   $('t2').textContent=R(TP.reduce((s,p)=>s+(+p.a||0),0));$('t2s').textContent=TP.length+(TP.length===1?' payment':' payment');
   const DU=bills.filter(b=>due(b)>0);
   $('t3').textContent=R(DU.reduce((s,b)=>s+due(b),0));$('t3s').textContent=DU.length+(DU.length===1?' bill':' bill');
@@ -483,7 +497,7 @@ function render(){
     r1.appendChild(el('div','av',(String(b.name||'?').trim()[0]||'?').toUpperCase()));
     mid.appendChild(el('div','n',b.name||'Naam nahi'));
     mid.appendChild(el('span','m','#'+(b.no||'-')+(b.by?' · 🚶 '+b.by:'')+' · '+(today(b.ts)?'Aaj ':'')+(today(b.ts)?new Date(b.ts).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}):tm(b.ts)).replace(/ /g,'\u00a0')));
-    r1.append(mid,el('div','a',R(b.amount)));c.appendChild(r1);
+    r1.append(mid,el('div','a',R(net(b))));c.appendChild(r1);
     const ch=el('div','chips');statusChips(b,ch);c.appendChild(ch);
     const pr=promise(b);if(pr){const x=el('div','prom',pr.t);x.style.color=pr.c;c.appendChild(x)}
     let a=null;
@@ -506,14 +520,14 @@ function openList(k){lsKind=k;$('lsd').value=ymd(new Date(vd()));$('lsd').style.
 function fillDay(a,S,L,from){
   const inD=t=>t>=a&&t<a+864e5,day=bills.filter(b=>inD(b.ts));S.textContent='';L.textContent='';
   const box=(t,v,c)=>{const d=el('div','',t);const b=el('b','',v);if(c)b.style.color=c;d.appendChild(b);S.appendChild(d)};
-  box('Bill',day.length);box('Kul rakam',R(day.reduce((s,b)=>s+(+b.amount||0),0)));box('Baaki',R(day.reduce((s,b)=>s+due(b),0)),'var(--due)');
+  box('Bill',day.length);box('Kul rakam',R(day.reduce((s,b)=>s+net(b),0)));box('Baaki',R(day.reduce((s,b)=>s+due(b),0)),'var(--due)');
   if(!day.length){L.appendChild(el('div','empty','Is din koi bill nahi bana.'));return}
   const h=el('div','lh lr4');['Bill no.','Grahak ka naam','Rakam',''].forEach(x=>h.appendChild(el('span','',x)));L.appendChild(h);
   day.forEach(b=>{
     const k=kind(b),r=el('div','lr lr4');r.setAttribute('role','button');r.tabIndex=0;r.style.cursor='pointer';
     r.onclick=()=>{sheet(from,false);openDetail(b.id)};r.onkeydown=e=>{if(e.key==='Enter')r.onclick()};
     const nm=el('div','nm',b.name||'Naam nahi');nm.appendChild(el('small','',new Date(b.ts).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})+(b.by?' · 🚶 '+b.by:'')));
-    const am=el('div','am',R(b.amount));am.appendChild(el('small',k,k==='k'?'✅ Poora aaya':k==='h'?'🟠 '+R(due(b))+' baaki':k==='d'?'❌ Baaki':''));
+    const am=el('div','am',R(net(b)));am.appendChild(el('small',k,k==='k'?'✅ Poora aaya':k==='h'?'🟠 '+R(due(b))+' baaki':k==='d'?'❌ Baaki':''));
     const dx=el('button','delr','🗑');dx.setAttribute('aria-label','Bill delete karein');dx.onclick=e=>{e.stopPropagation();askDel(b.id)};
     const ra=el('div','ract');const cl=callLink(b.mobile,'callr');if(cl)ra.appendChild(cl);const wl=waLink(b.mobile,waText(b),'war');if(wl)ra.appendChild(wl);ra.appendChild(dx);
     r.append(el('div','id','#'+(b.no||'-')),nm,am,ra);L.appendChild(r);
@@ -529,7 +543,7 @@ function drawCal(){
   $('cmt').textContent=first.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
   const MB=bills.filter(b=>b.ts>=ms&&b.ts<me),MP=bills.flatMap(b=>pays(b).filter(p=>{const t=p.t||b.ts;return t>=ms&&t<me}));
   const S=$('cms');S.textContent='';
-  [['Is mahine bill',MB.length,''],['Kul rakam',R(MB.reduce((s,b)=>s+(+b.amount||0),0)),''],['Aaya',R(MP.reduce((s,p)=>s+(+p.a||0),0)),'var(--ok)']].forEach(([t,v,c])=>{const d=el('div','',t),x=el('b','',v);if(c)x.style.color=c;d.appendChild(x);S.appendChild(d)});
+  [['Is mahine bill',MB.length,''],['Kul rakam',R(MB.reduce((s,b)=>s+net(b),0)),''],['Aaya',R(MP.reduce((s,p)=>s+(+p.a||0),0)),'var(--ok)']].forEach(([t,v,c])=>{const d=el('div','',t),x=el('b','',v);if(c)x.style.color=c;d.appendChild(x);S.appendChild(d)});
   const G=$('cg');G.textContent='';
   ['Ra','So','Ma','Bu','Gu','Shu','Sha'].forEach(w=>G.appendChild(el('div','cw',w)));
   for(let i=0;i<first.getDay();i++)G.appendChild(el('div',''));
@@ -596,11 +610,11 @@ function drawCust(){
   c.bills.forEach(b=>{add(b.ts,{t:b.ts,k:'b',b});pays(b).forEach(p=>add(p.t||b.ts,{t:p.t||b.ts,k:'p',p,b}))});
   const W=$('cud');W.textContent='';
   Object.keys(ev).map(Number).sort((a,b)=>b-a).forEach(day=>{
-    const E=ev[day].sort((a,b)=>a.t-b.t),bl=E.filter(x=>x.k==='b').reduce((s,x)=>s+(+x.b.amount||0),0),pl=E.filter(x=>x.k==='p').reduce((s,x)=>s+(+x.p.a||0),0);
+    const E=ev[day].sort((a,b)=>a.t-b.t),bl=E.filter(x=>x.k==='b').reduce((s,x)=>s+net(x.b),0),pl=E.filter(x=>x.k==='p').reduce((s,x)=>s+(+x.p.a||0),0);
     const blk=el('div','dayb'),h=el('div','dayh');h.append(el('span','',new Date(day).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'})),el('span','',(bl?'Maal '+R(bl):'')+(bl&&pl?' · ':'')+(pl?'Diya '+R(pl):'')));blk.appendChild(h);
     E.forEach(x=>{const r=el('div','ev'+(x.k==='p'?' p':''));const l=el('div','',x.k==='b'?'🧾 Bill #'+(x.b.no||'-'):(mode(x.p.m)==='Cash'?'💵 ':'📱 ')+'Paisa diya · '+mode(x.p.m));
       l.appendChild(el('small','',x.k==='b'?(due(x.b)>0?'Is bill ka baaki '+R(due(x.b)):'✓ Is bill ka poora paisa aa gaya'):'Bill #'+(x.b.no||'-')+' me'+(x.p.via?' (bill #'+x.p.via+' ke saath)':'')));
-      r.append(l,el('b','',(x.k==='p'?'+ ':'')+R(x.k==='b'?x.b.amount:x.p.a)));r.onclick=()=>{closeAll();openDetail(x.b.id)};blk.appendChild(r)});
+      r.append(l,el('b','',(x.k==='p'?'+ ':'')+R(x.k==='b'?net(x.b):x.p.a)));r.onclick=()=>{closeAll();openDetail(x.b.id)};blk.appendChild(r)});
     W.appendChild(blk);
   });
 }
@@ -613,7 +627,7 @@ function drawAn(){
   const now=d0(Date.now()),end=now+864e5;let st;
   if(anP==='all')st=bills.length?d0(Math.min(...bills.map(b=>b.ts))):now;else if(anP==='m'){const d=new Date();st=new Date(d.getFullYear(),d.getMonth(),1).getTime()}else st=now-(+anP-1)*864e5;
   const inP=t=>t>=st&&t<end,B=bills.filter(b=>inP(b.ts)),P=bills.flatMap(b=>pays(b).filter(p=>inP(p.t||b.ts)).map(p=>({...p,b})));
-  const sale=B.reduce((s,b)=>s+(+b.amount||0),0),recv=P.reduce((s,p)=>s+(+p.a||0),0),cash=P.filter(p=>mode(p.m)==='Cash').reduce((s,p)=>s+(+p.a||0),0),bdue=B.reduce((s,b)=>s+due(b),0);
+  const sale=B.reduce((s,b)=>s+net(b),0),recv=P.reduce((s,p)=>s+(+p.a||0),0),cash=P.filter(p=>mode(p.m)==='Cash').reduce((s,p)=>s+(+p.a||0),0),bdue=B.reduce((s,b)=>s+due(b),0);
   const W=$('anb_');W.textContent='';
   const sec=t=>W.appendChild(el('div','sec',t));
   const g=el('div','sgrid');[['Kul maal becha',R(sale)],['Kul paisa aaya',R(recv),'var(--ok)'],['Bill',B.length],['Avg bill',R(Math.round(B.length?sale/B.length:0))],['In billon ka baaki',R(bdue),bdue>0?'var(--due)':'var(--ok)'],['Sabka kul baaki',R(bills.reduce((s,b)=>s+due(b),0)),bills.some(b=>due(b)>0)?'var(--due)':'var(--ok)']]
@@ -630,11 +644,11 @@ function drawAn(){
   W.appendChild(sb);
   const nd=Math.min(31,Math.round((end-st)/864e5)),s0=end-nd*864e5;
   sec('📈 Roz ki bikri'+(anP==='all'&&nd===31?' (pichhle 31 din)':''));
-  const daysArr=[...Array(nd)].map((_,i)=>{const t=s0+i*864e5;return{t,v:bills.filter(b=>b.ts>=t&&b.ts<t+864e5).reduce((s,b)=>s+(+b.amount||0),0)}});
+  const daysArr=[...Array(nd)].map((_,i)=>{const t=s0+i*864e5;return{t,v:bills.filter(b=>b.ts>=t&&b.ts<t+864e5).reduce((s,b)=>s+net(b),0)}});
   const mx=Math.max(1,...daysArr.map(d=>d.v)),bars=el('div','bars');
   daysArr.forEach(d=>{const x=el('div',d.v?'':'z');x.style.height=Math.max(3,d.v*100/mx)+'%';x.title=dt(d.t)+': '+R(d.v);x.onclick=()=>{closeAll();goDay(d.t)};bars.appendChild(x)});
   W.appendChild(bars);const bl=el('div','blab');bl.append(el('span','',dt(s0)),el('span','','Sabse zyada '+R(mx)),el('span','',dt(end-864e5)));W.appendChild(bl);
-  const C=customers().map(c=>{const bb=c.bills.filter(b=>inP(b.ts));return{...c,pc:bb.length,pa:bb.reduce((s,b)=>s+(+b.amount||0),0),pdays:new Set(bb.map(b=>d0(b.ts))).size}}).filter(c=>c.pc);
+  const C=customers().map(c=>{const bb=c.bills.filter(b=>inP(b.ts));return{...c,pc:bb.length,pa:bb.reduce((s,b)=>s+net(b),0),pdays:new Set(bb.map(b=>d0(b.ts))).size}}).filter(c=>c.pc);
   const top=(title,arr,val,sub,max)=>{sec(title);const h=el('div','hb');if(!arr.length){h.appendChild(el('div','',title.includes('baaki')?'🎉 Kisi ka paisa baaki nahi':'—'));W.appendChild(h);return}
     arr.forEach(c=>{const r=el('div','hr');r.onclick=()=>{closeAll();openCust(c.k)};r.append(el('div','t',c.name),el('div','v',val(c)));const bb=el('div','bar'),sp=el('span');sp.style.width=Math.max(4,max(c))+'%';bb.appendChild(sp);r.append(bb,el('small','',sub(c)));h.appendChild(r)});W.appendChild(h)};
   const F=[...C].sort((a,b)=>b.pc-a.pc||b.pa-a.pa).slice(0,5),fm=Math.max(1,...F.map(c=>c.pc));
@@ -646,6 +660,28 @@ function drawAn(){
 }
 $('anp').onclick=e=>{const b=e.target.closest('button');if(b){anP=b.dataset.p;drawAn()}};
 $('anx').onclick=()=>sheet('an',false);$('anb').onclick=openAn;
+
+/* ---------- saman vaapsi ---------- */
+let rvId=null;
+function openRet(id){const b=find(id);if(!b)return;rvId=id;
+  const i=$('rvi');i.textContent='';
+  const t=el('div','','#'+(b.no||'-')+' · '+(b.name||'Naam nahi'));t.style.fontWeight='800';i.appendChild(t);
+  i.appendChild(el('div','','Bill '+R(b.amount)+(retAmt(b)>0?' · pehle wapas '+R(retAmt(b)):'')+' · ab tak aaya '+R(got(b))));
+  $('rvd').value='';$('rva').value='';msg('rvn','');sheet('rv',true);setTimeout(()=>$('rvd').focus(),60)}
+function rvNote(){const b=find(rvId),a=parseFloat($('rva').value);if(!b||!(a>0)){msg('rvn','');return}
+  if(a>net(b))return msg('rvn','⚠️ Vaapsi bill ki bachi rakam '+R(net(b))+' se zyada nahi ho sakti.','bad');
+  const n=r2(net(b)-a),left=r2(n-got(b));
+  msg('rvn','Naya bill '+R(n)+(left>0?' · '+R(left)+' baaki rahega':left<0?' · grahak ko '+R(-left)+' wapas dena hai':' · hisaab barabar'),left<0?'bad':'good')}
+$('rva').oninput=rvNote;
+$('rvx').onclick=()=>sheet('rv',false);
+$('rvs').onclick=()=>{const b=find(rvId),a=parseFloat($('rva').value),d=$('rvd').value.trim();
+  if(!b)return sheet('rv',false);
+  if(!(a>0))return msg('rvn','Wapas aaye saman ki kimat bharein.','bad');
+  if(a>net(b))return msg('rvn','⚠️ Vaapsi bill ki bachi rakam '+R(net(b))+' se zyada nahi ho sakti.','bad');
+  const rs=[...rets(b),{d,a:r2(a),t:Date.now()}],n=Math.max(0,r2((+b.amount||0)-rs.reduce((s,r)=>s+(+r.a||0),0))),u={rets:rs};
+  if(n-got(b)<=0)u.due_on=null;
+  upd(b.id,u);sheet('rv',false);
+  const left=r2(n-got(b));toast('↩ '+R(a)+' ki vaapsi darj · '+(left>0?R(left)+' baaki':left<0?'grahak ko '+R(-left)+' wapas dena':'hisaab barabar'))};
 
 /* ---------- delete ---------- */
 let delId=null;
@@ -680,7 +716,7 @@ function drawList(){
       const r=el('div','lr lr4');r.setAttribute('role','button');r.tabIndex=0;r.style.cursor='pointer';
       r.onclick=()=>{sheet('ls',false);openDetail(b.id)};r.onkeydown=e=>{if(e.key==='Enter')r.onclick()};
       const nm=el('div','nm',b.name||'Naam nahi');nm.appendChild(el('small','',dt(b.ts)+(b.due_on?' · dega '+dt(b.due_on):'')));
-      const am=el('div','am',R(due(b)));am.style.color='var(--due)';am.appendChild(el('small','',got(b)>0?'aaya '+R(got(b)):'bill '+R(b.amount)));
+      const am=el('div','am',R(due(b)));am.style.color='var(--due)';am.appendChild(el('small','',got(b)>0?'aaya '+R(got(b)):'bill '+R(net(b))));
       const dx=el('button','delr','🗑');dx.setAttribute('aria-label','Bill delete karein');dx.onclick=e=>{e.stopPropagation();askDel(b.id)};
       const ra=el('div','ract');const cl=callLink(b.mobile,'callr');if(cl)ra.appendChild(cl);const wl=waLink(b.mobile,waText(b),'war');if(wl)ra.appendChild(wl);ra.appendChild(dx);
       r.append(el('div','id','#'+(b.no||'-')),nm,am,ra);L.appendChild(r);
@@ -842,7 +878,7 @@ $('psx').onclick=()=>sheet('ps',false);
 function openDetail(id){curId=id;msg('dsm','');drawDetail();sheet('ds',true)}
 function drawDetail(){
   const b=find(curId);if(!b){sheet('ds',false);return}
-  $('dsn').textContent=(b.name||'Naam nahi')+' · '+R(b.amount);
+  $('dsn').textContent=(b.name||'Naam nahi')+' · '+R(net(b));
   const c=$('dsc');c.textContent='';statusChips(b,c);
   const i=$('dsi');i.textContent='';
   const pr=promise(b);if(pr){const x=el('div','',pr.t);x.style.cssText='font-weight:800;color:'+pr.c;i.appendChild(x)}
@@ -854,6 +890,7 @@ function drawDetail(){
   const other=bills.filter(x=>x.id!==b.id&&key(x)).reduce((s,x)=>s+due(x),0);
   if(other>0){const x=el('div','','⚠️ Is grahak ke dusre billon ka baaki: '+R(other));x.style.cssText='font-weight:800;color:var(--due)';i.appendChild(x)}
   const h=$('dsh');h.textContent='';
+  if(rets(b).length){h.appendChild(el('label','','Saman vaapsi (bill '+R(b.amount)+' → net '+R(net(b))+')'));rets(b).forEach(r=>{const x=el('div','',(r.d?'↩ '+r.d:'↩ Saman wapas')+' · −'+R(r.a)+' · '+dt(r.t||b.ts));x.style.cssText='background:var(--blub);color:var(--ink)';h.appendChild(x)})}
   if(pays(b).length)h.appendChild(el('label','','Paisa kab-kab aaya'));
   pays(b).forEach(p=>h.appendChild(el('div',mode(p.m)==='Cash'?'c':'o',(mode(p.m)==='Cash'?'💵 ':'📱 ')+R(p.a)+' · '+mode(p.m)+' · '+dt(p.t||b.ts)+(p.via?' · bill #'+p.via+' ke saath aaya':'')+(p.set?' · baaki paisa #'+p.set+' me gaya':''))));
   const g=$('dsb');g.textContent='';
@@ -863,6 +900,8 @@ function drawDetail(){
   if(ckey(b))add('👤 Grahak ki summary','',()=>{sheet('ds',false);openCust(ckey(b))},1);
   if(b.img)add('🖼 Photo dekhein','',()=>showImg(b.img));
   else{add('📷 Camera se photo','',()=>$('f2').click());add('🖼 Gallery se photo','',()=>$('f2g').click())}
+  add('↩ Saman vaapsi','',()=>{sheet('ds',false);openRet(b.id)},1).style.cssText='border-color:var(--pt);color:var(--pt)';
+  if(rets(b).length){const x=add('↩ Aakhri vaapsi hatayein','',null);twoTap(x,'↩ Aakhri vaapsi hatayein',()=>upd(b.id,{rets:rets(b).slice(0,-1)}))}
   if(pays(b).length){const x=add('↩ Aakhri payment hatayein','',null);twoTap(x,'↩ Aakhri payment hatayein',()=>upd(b.id,{pays:pays(b).slice(0,-1)}))}
   const del=add('🗑 Bill delete karein','',()=>askDel(b.id));del.style.color='var(--due)';
   add('Band karein','',()=>sheet('ds',false),1);
@@ -884,13 +923,15 @@ function report(){
   const {a,inD}=range(),day=bills.filter(b=>inD(b.ts)),P=bills.flatMap(b=>pays(b).filter(p=>inD(p.t||b.ts)).map(p=>({...p,b})));
   const sum=(x,f)=>x.reduce((s,y)=>s+(+f(y)||0),0);
   const L=['📋 *Bill report — '+new Date(a).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})+'*','━━━━━━━━━━━━',
-    'Kul bill: '+day.length+' | '+R(sum(day,b=>b.amount)),'Deliver hue: '+day.filter(b=>b.done).length+' | Delivery baaki: '+day.filter(b=>!b.done).length,'',
+    'Kul bill: '+day.length+' | '+R(sum(day,net)),'Deliver hue: '+day.filter(b=>b.done).length+' | Delivery baaki: '+day.filter(b=>!b.done).length,'',
     '*💰 Paisa aaya: '+R(sum(P,p=>p.a))+'*','💵 Cash: '+R(sum(P.filter(p=>mode(p.m)==='Cash'),p=>p.a)),'📱 Online: '+R(sum(P.filter(p=>mode(p.m)!=='Cash'),p=>p.a))];
+  const RT=bills.flatMap(b=>rets(b).filter(r=>inD(r.t||b.ts)).map(r=>({...r,b})));
+  if(RT.length){L.push('','*↩ Saman vaapsi: '+R(sum(RT,r=>r.a))+'*');RT.forEach(r=>L.push('#'+(r.b.no||'-')+' '+(r.b.name||'')+' — '+(r.d||'saman')+' '+R(r.a)))}
   const un=day.filter(b=>due(b)>0);
   L.push('','*⏳ Is din ke bill jinka paisa baaki hai*');
   un.forEach(b=>L.push('#'+(b.no||'-')+' '+(b.name||'')+(b.mobile?' ('+b.mobile+')':'')+' — baaki '+R(due(b))+(got(b)>0?' (aaya '+R(got(b))+')':'')+(b.due_on?' · dega '+dt(b.due_on):'')));
   if(!un.length)L.push('Koi nahi ✅');
-  const by={};day.forEach(b=>{if(!b.by)return;const o=by[b.by]||(by[b.by]={n:0,a:0,g:0});o.n++;o.a+=+b.amount||0;o.g+=got(b)});
+  const by={};day.forEach(b=>{if(!b.by)return;const o=by[b.by]||(by[b.by]={n:0,a:0,g:0});o.n++;o.a+=net(b);o.g+=got(b)});
   if(Object.keys(by).length){L.push('','*🚶 Delivery*');Object.keys(by).forEach(k=>L.push(k+': '+by[k].n+' bill | '+R(by[k].a)+' | aaya '+R(by[k].g)))}
   L.push('━━━━━━━━━━━━','Sabhi billon ka kul baaki: '+R(sum(bills,due)));
   const t=L.join('\n');$('rt').value=t;$('wa').href='https://wa.me/?text='+encodeURIComponent(t);msg('rm','');
@@ -917,11 +958,11 @@ $('rxl').onclick=async()=>{
   if(typeof XLSX==='undefined')return msg('rm','Excel ki suvidha load nahi hui, page refresh karein.','bad');
   if(!dl)return msg('rm','Yahan download ki suvidha uplabdh nahi hai.','bad');
   const {v,inD}=range(),day=bills.filter(b=>inD(b.ts)),P=bills.flatMap(b=>pays(b).filter(p=>inD(p.t||b.ts)).map(p=>({...p,b})));
-  const B=[['Bill number','Grahak','Mobile','Bill amount','Aaya','Baaki','Baaki kab dega','Le jaane wala','Delivery','Samay'],...day.map(b=>[b.no||'',b.name||'',String(b.mobile||''),+b.amount||0,got(b),due(b),b.due_on&&due(b)>0?dt(b.due_on):'',b.by||'',b.done?'Ho gayi':'Baaki',tm(b.ts)])];
+  const B=[['Bill number','Grahak','Mobile','Bill amount','Saman vaapsi','Net bill','Aaya','Baaki','Baaki kab dega','Le jaane wala','Delivery','Samay'],...day.map(b=>[b.no||'',b.name||'',String(b.mobile||''),+b.amount||0,retAmt(b),net(b),got(b),due(b),b.due_on&&due(b)>0?dt(b.due_on):'',b.by||'',b.done?'Ho gayi':'Baaki',tm(b.ts)])];
   const Pa=[['Samay','Bill number','Grahak','Rakam','Cash/Online'],...P.map(p=>[tm(p.t||p.b.ts),p.b.no||'',p.b.name||'',+p.a||0,mode(p.m)])];
-  const U=[['Bill number','Grahak','Mobile','Bill amount','Aaya','Baaki','Baaki kab dega','Tareekh'],...bills.filter(b=>due(b)>0).map(b=>[b.no||'',b.name||'',String(b.mobile||''),+b.amount||0,got(b),due(b),b.due_on?dt(b.due_on):'',dt(b.ts)])];
+  const U=[['Bill number','Grahak','Mobile','Net bill','Aaya','Baaki','Baaki kab dega','Tareekh'],...bills.filter(b=>due(b)>0).map(b=>[b.no||'',b.name||'',String(b.mobile||''),net(b),got(b),due(b),b.due_on?dt(b.due_on):'',dt(b.ts)])];
   const wb=XLSX.utils.book_new();
-  [['Bill',B],['Payment',Pa],['Sabhi baaki',U]].forEach(([n,a])=>{const ws=XLSX.utils.aoa_to_sheet(a);ws['!cols']=a[0].map(()=>({wch:16}));XLSX.utils.book_append_sheet(wb,ws,n)});
+  [['Bill',B],['Payment',Pa],['Saman vaapsi',[['Samay','Bill number','Grahak','Saman','Kitne ka'],...bills.flatMap(b=>rets(b).filter(r=>inD(r.t||b.ts)).map(r=>[tm(r.t||b.ts),b.no||'',b.name||'',r.d||'',+r.a||0]))]],['Sabhi baaki',U]].forEach(([n,a])=>{const ws=XLSX.utils.aoa_to_sheet(a);ws['!cols']=a[0].map(()=>({wch:16}));XLSX.utils.book_append_sheet(wb,ws,n)});
   try{await dl.save({filename:'bill-report-'+v+'.xlsx',data:XLSX.write(wb,{bookType:'xlsx',type:'array'})});msg('rm','✔ Excel file taiyaar. Share menu se WhatsApp chunein, ya Downloads me milegi.','good')}
   catch(e){msg('rm',e&&e.code==='declined'?'Download radd hua.':'Excel nahi ban paayi, phir koshish karein.','bad')}
 };
