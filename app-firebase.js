@@ -216,7 +216,8 @@
         return;
       }
       shopData = d.data();
-      shopRef.onSnapshot(function (x) { if (x.exists) { shopData = x.data(); if ($('set').classList.contains('on')) fillSettings(); } }, function () {});
+      window.__shopName = shopData.name || '';
+      shopRef.onSnapshot(function (x) { if (x.exists) { shopData = x.data(); window.__shopName = shopData.name || ''; if ($('set').classList.contains('on')) fillSettings(); } }, function () {});
       gate(null);
       readyRes();
     }).catch(function (e) {

@@ -115,10 +115,18 @@ label{display:block;font-size:16px;font-weight:700;color:var(--mut);margin:12px 
 .prom{font-weight:800;font-size:15px;margin-top:8px;padding:6px 10px;border-radius:10px;background:var(--bg)}
 .bill .act{width:100%;margin-top:0;font-size:19px;border:0;border-radius:14px;flex:1 1 auto}
 .brow{display:flex;gap:8px;margin-top:12px;justify-content:flex-end}
-.callb{flex:none;width:58px;min-height:54px;display:grid;place-items:center;font-size:22px;background:var(--okb);color:var(--ok);border-radius:14px;text-decoration:none}
+.wab{flex:none;width:54px;min-height:54px;display:grid;place-items:center;font-size:22px;background:#dcf8e6;color:#128c4a;border-radius:14px;text-decoration:none}
+.waw{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;border-radius:14px;background:#1fa855;color:#fff;font-weight:800;font-size:18px;text-decoration:none}
+.war{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:#dcf8e6;color:#128c4a;font-size:17px;text-decoration:none}
+.callb{flex:none;width:54px;min-height:54px;display:grid;place-items:center;font-size:22px;background:var(--okb);color:var(--ok);border-radius:14px;text-decoration:none}
 .callw{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;border-radius:14px;background:var(--ok);color:#fff;font-weight:800;font-size:18px;text-decoration:none}
-.callr{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--okb);color:var(--ok);font-size:18px;text-decoration:none}
-.ract{display:flex;gap:6px;align-items:center}
+.callr{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:var(--okb);color:var(--ok);font-size:18px;text-decoration:none}
+.ract{display:flex;gap:6px;align-items:center;justify-content:flex-end;grid-column:1/-1;margin-top:2px}
+.lr4{grid-template-columns:72px minmax(0,1fr) auto!important}
+.lh.lr4 span:empty{display:none}
+.brow .callb,.brow .wab,.brow .delb{width:48px}
+.ract .delr{width:40px;height:40px;min-height:40px}
+.brow .act{font-size:17px!important;padding:6px 8px}
 .delb{flex:none;width:58px;min-height:54px;padding:0;font-size:21px;color:var(--due);background:var(--dueb);border:0;border-radius:14px}
 .bill .act.p{background:var(--ac);color:var(--acx);box-shadow:none}
 .empty{text-align:center;color:var(--mut);padding:30px 12px;background:var(--card);border-radius:18px;border:2px dashed var(--line);font-weight:600}
@@ -371,8 +379,8 @@ label{display:block;font-size:16px;font-weight:700;color:var(--mut);margin:12px 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="config.js?v=11"></script>
-<script src="app-firebase.js?v=11"></script>
+<script src="config.js?v=12"></script>
+<script src="app-firebase.js?v=12"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 {
@@ -419,7 +427,16 @@ function score(list){let on=0,late=0,open=0,days=0,paidN=0,same=0;list.forEach(b
 function customers(){const m={};bills.forEach(b=>{const k=ckey(b)||('#'+b.id);const o=m[k]||(m[k]={k,name:'',mobile:'',bills:[],amt:0,paid:0,due:0,last:0,first:Infinity,days:new Set()});
   o.bills.push(b);if(b.ts>=o.last){o.last=b.ts;if(b.name)o.name=b.name}if(!o.name&&b.name)o.name=b.name;if(b.mobile&&!o.mobile)o.mobile=String(b.mobile);
   o.first=Math.min(o.first,b.ts);o.amt+=+b.amount||0;o.paid+=got(b);o.due+=due(b);o.days.add(d0(b.ts))});return Object.values(m).map(o=>({...o,cnt:o.bills.length,name:o.name||'Naam nahi'}))}
+function custWaText(c){const nm=(c.name||'').trim(),hi='Namaste'+(nm&&nm!=='Naam nahi'?' '+nm+' ji':'')+',\n';const D=c.bills.filter(b=>due(b)>0).sort((a,b)=>a.ts-b.ts);
+  if(!D.length)return hi+shopName()+' se: aapka koi bhugtaan baaki nahi hai. Saath dene ke liye dhanyavaad 🙏';
+  return hi+shopName()+' se yaad dila rahe hain, aapka kul '+R(c.due)+' baaki hai:\n'+D.map(b=>'• Bill #'+(b.no||'-')+' ('+dt(b.ts)+'): '+R(due(b))).join('\n')+'\nKripya jald bhugtaan kar dein. Dhanyavaad 🙏'}
 function telOf(m){const d=digits(m);return d.length===10?'+91'+d:(d.length===12&&d.startsWith('91')?'+'+d:d)}
+function waNum(m){const d=digits(m);return d.length===10?'91'+d:d}
+function shopName(){return window.__shopName||'hamari dukaan'}
+function waText(b){const nm=(b.name||'').trim(),hi='Namaste'+(nm?' '+nm+' ji':'')+',\n';
+  if(due(b)>0)return hi+shopName()+' se yaad dila rahe hain: aapka bill #'+(b.no||'-')+' ('+dt(b.ts)+') ka '+R(due(b))+' baaki hai'+(got(b)>0?' (bill '+R(b.amount)+', aaya '+R(got(b))+')':'')+'.\nKripya jald bhugtaan kar dein. Dhanyavaad 🙏';
+  return hi+shopName()+' se aapka bill #'+(b.no||'-')+' '+R(b.amount)+' ka poora bhugtaan mil gaya hai. Dhanyavaad 🙏'}
+function waLink(m,text,cls,label){if(digits(m).length<10)return null;const a=el('a',cls,label||'💬');a.href='https://wa.me/'+waNum(m)+'?text='+encodeURIComponent(text);a.target='_blank';a.rel='noopener';a.setAttribute('aria-label','WhatsApp '+m);a.onclick=e=>e.stopPropagation();return a}
 function callLink(m,cls,label){if(!digits(m))return null;const a=el('a',cls,label||'📞');a.href='tel:'+telOf(m);a.setAttribute('aria-label','Call '+m);a.onclick=e=>e.stopPropagation();return a}
 const kind=b=>!(+b.amount)?'g':due(b)<=0?'k':got(b)>0?'h':'d';
 function promise(b){
@@ -474,6 +491,7 @@ function render(){
     else if(!b.done&&+b.amount){a=el('button','act','✔ Deliver ho gaya');a.style.background='var(--okb)';a.style.color='var(--ok)';a.onclick=e=>{e.stopPropagation();upd(b.id,{done:true});toast('✔ Deliver mark hua')}}
     const row=el('div','brow');if(a)row.appendChild(a);
     const cl=callLink(b.mobile,'callb');if(cl)row.appendChild(cl);
+    const wl=waLink(b.mobile,waText(b),'wab');if(wl)row.appendChild(wl);
     const dx=el('button','delb','🗑');dx.setAttribute('aria-label','Bill delete karein');dx.onclick=e=>{e.stopPropagation();askDel(b.id)};row.appendChild(dx);c.appendChild(row);
     L.appendChild(c);
   });
@@ -497,7 +515,7 @@ function fillDay(a,S,L,from){
     const nm=el('div','nm',b.name||'Naam nahi');nm.appendChild(el('small','',new Date(b.ts).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})+(b.by?' · 🚶 '+b.by:'')));
     const am=el('div','am',R(b.amount));am.appendChild(el('small',k,k==='k'?'✅ Poora aaya':k==='h'?'🟠 '+R(due(b))+' baaki':k==='d'?'❌ Baaki':''));
     const dx=el('button','delr','🗑');dx.setAttribute('aria-label','Bill delete karein');dx.onclick=e=>{e.stopPropagation();askDel(b.id)};
-    const ra=el('div','ract');const cl=callLink(b.mobile,'callr');if(cl)ra.appendChild(cl);ra.appendChild(dx);
+    const ra=el('div','ract');const cl=callLink(b.mobile,'callr');if(cl)ra.appendChild(cl);const wl=waLink(b.mobile,waText(b),'war');if(wl)ra.appendChild(wl);ra.appendChild(dx);
     r.append(el('div','id','#'+(b.no||'-')),nm,am,ra);L.appendChild(r);
   });
 }
@@ -546,6 +564,7 @@ function drawCustList(){
     const rt=el('div','rt');const v=el('b','',c.due>0?R(c.due)+' baaki':'✓ Saaf');v.style.color=c.due>0?'var(--due)':'var(--ok)';rt.appendChild(v);
     const sb=el('button','','Summary ›');sb.onclick=e=>{e.stopPropagation();openCust(c.k)};rt.appendChild(sb);
     const cl=callLink(c.mobile,'callr');if(cl){cl.style.cssText='display:inline-grid;margin:4px 0 0 6px;vertical-align:middle';rt.appendChild(cl)}
+    const wl=waLink(c.mobile,custWaText(c),'war');if(wl){wl.style.cssText='display:inline-grid;margin:4px 0 0 4px;vertical-align:middle';rt.appendChild(wl)}
     r.append(av,nm,rt);L.appendChild(r);
   });
 }
@@ -556,7 +575,7 @@ function openCust(k){cuKey=k;drawCust();sheet('cu',true);$('cu').querySelector('
 function drawCust(){
   const c=customers().find(x=>x.k===cuKey);if(!c){sheet('cu',false);return}
   $('cun').textContent='👤 '+c.name;
-  const m=$('cum');m.textContent='';if(c.mobile){const a=callLink(c.mobile,'callw','📞 Call karein · '+c.mobile);a.style.margin='8px 0';m.appendChild(a)}
+  const m=$('cum');m.textContent='';if(c.mobile){const a=callLink(c.mobile,'callw','📞 Call karein · '+c.mobile);a.style.margin='8px 0';m.appendChild(a);const w=waLink(c.mobile,custWaText(c),'waw',c.due>0?'💬 WhatsApp par poore baaki ki yaad dilayein':'💬 WhatsApp par message bhejein');if(w)m.appendChild(w)}
   const gaps=[...c.days].sort((a,b)=>a-b),avgGap=gaps.length>1?Math.round((gaps[gaps.length-1]-gaps[0])/864e5/(gaps.length-1)):null;
   const G=$('cug');G.textContent='';
   [['Kul order',c.cnt],['Kul maal liya',R(c.amt)],['Kul paisa diya',R(c.paid),'var(--ok)'],['Abhi baaki',R(c.due),c.due>0?'var(--due)':'var(--ok)'],
@@ -663,7 +682,7 @@ function drawList(){
       const nm=el('div','nm',b.name||'Naam nahi');nm.appendChild(el('small','',dt(b.ts)+(b.due_on?' · dega '+dt(b.due_on):'')));
       const am=el('div','am',R(due(b)));am.style.color='var(--due)';am.appendChild(el('small','',got(b)>0?'aaya '+R(got(b)):'bill '+R(b.amount)));
       const dx=el('button','delr','🗑');dx.setAttribute('aria-label','Bill delete karein');dx.onclick=e=>{e.stopPropagation();askDel(b.id)};
-      const ra=el('div','ract');const cl=callLink(b.mobile,'callr');if(cl)ra.appendChild(cl);ra.appendChild(dx);
+      const ra=el('div','ract');const cl=callLink(b.mobile,'callr');if(cl)ra.appendChild(cl);const wl=waLink(b.mobile,waText(b),'war');if(wl)ra.appendChild(wl);ra.appendChild(dx);
       r.append(el('div','id','#'+(b.no||'-')),nm,am,ra);L.appendChild(r);
     });
   }else if(lsKind==='bills'){
@@ -828,7 +847,7 @@ function drawDetail(){
   const i=$('dsi');i.textContent='';
   const pr=promise(b);if(pr){const x=el('div','',pr.t);x.style.cssText='font-weight:800;color:'+pr.c;i.appendChild(x)}
   i.appendChild(el('div','','🧾 Bill number: '+(b.no||'-')));
-  if(b.mobile){const a=callLink(b.mobile,'callw','📞 Call karein · '+b.mobile);a.style.margin='4px 0 6px';i.appendChild(a)}
+  if(b.mobile){const a=callLink(b.mobile,'callw','📞 Call karein · '+b.mobile);a.style.margin='4px 0 6px';i.appendChild(a);const w=waLink(b.mobile,waText(b),'waw',due(b)>0?'💬 WhatsApp par baaki ki yaad dilayein':'💬 WhatsApp par dhanyavaad bhejein');if(w){w.style.margin='0 0 6px';i.appendChild(w)}}
   i.appendChild(el('div','','🚶 Le jaane wala: '+(b.by||'—')));
   i.appendChild(el('div','','🕒 '+tm(b.ts)));
   const key=digits(b.mobile).length>=10?x=>digits(x.mobile)===digits(b.mobile):x=>!!b.name&&norm(x.name)===norm(b.name);
