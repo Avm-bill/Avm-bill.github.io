@@ -77,7 +77,17 @@ label{display:block;font-size:16px;font-weight:700;color:var(--mut);margin:12px 
   </div>
 </div>
 <style>
-.qbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.qbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.qbar button{font-size:15px!important;padding:6px 2px!important}
+.tabs button{font-size:14px}
+.pbrow{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px}
+select{min-height:54px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:18px;font-weight:700;padding:0 10px;width:100%}
+.bill.cx{opacity:.6}.bill.cx .a{text-decoration:line-through}
+#dvY.on{background:var(--ok);border-color:var(--ok);color:#fff}#dvN.on{background:var(--due);border-color:var(--due);color:#fff}
+#dvp0.on{background:var(--due);border-color:var(--due);color:#fff}#dvp1.on{background:var(--pt);border-color:var(--pt);color:#fff}#dvp2.on{background:var(--ok);border-color:var(--ok);color:#fff}
+#dvC.on{background:var(--okb);border-color:var(--ok);color:var(--ok)}
+.bhtot{font-family:Mukta,sans-serif;background:var(--okb);color:var(--ok);border-radius:12px;padding:8px 12px;font-size:21px;font-weight:800;margin-top:8px}
+.bhw{width:100%;margin-top:6px;min-height:50px;text-align:left;font-size:16px}
 .qbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:76px;background:var(--card);border:1.5px solid var(--line);color:var(--ac);font-size:17px;border-radius:16px;box-shadow:var(--shd);padding:6px 4px}
 .qbar button i{font-style:normal;font-size:24px;line-height:1.1}
 </style>
@@ -88,11 +98,11 @@ label{display:block;font-size:16px;font-weight:700;color:var(--mut);margin:12px 
 .qnote{font-size:15px;font-weight:700;color:var(--mut);margin:-4px 2px 10px}
 </style>
 <div id="vbar"><span id="vbt"></span><button id="vback">Aaj par wapas</button></div>
-<div class="qbar"><button id="calb"><i>📅</i>Calendar</button><button id="custb"><i>👥</i>Grahak</button><button id="anb"><i>📊</i>Analytics</button></div>
+<div class="qbar"><button id="calb"><i>📅</i>Calendar</button><button id="custb"><i>👥</i>Grahak</button><button id="boyb"><i>🚶</i>Delivery</button><button id="anb"><i>📊</i>Analytics</button></div>
 <div class="fab"><button id="add">+ Naya bill banayein</button></div>
 
 <style>
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:12px 0;padding:4px;background:var(--card);border-radius:18px;box-shadow:var(--shd)}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:12px 0;padding:4px;background:var(--card);border-radius:18px;box-shadow:var(--shd)}
 .tabs button{padding:6px 4px;font-size:15px;line-height:1.2;min-height:56px;border:0;border-radius:14px;background:transparent;color:var(--mut)}
 .tabs button span{display:inline-block;margin-top:2px;min-width:28px;padding:0 8px;border-radius:99px;background:var(--line);color:var(--ink);font-size:14px}
 .tabs button.on{background:var(--ink);color:var(--bg)}
@@ -135,7 +145,8 @@ label{display:block;font-size:16px;font-weight:700;color:var(--mut);margin:12px 
 <input id="q" placeholder="🔍 Naam, mobile ya bill number" autocomplete="off">
 <div class="tabs" id="tabs">
   <button data-t="due">Paisa baaki<br><span id="c-due">0</span></button>
-  <button data-t="del">Delivery baaki<br><span id="c-del">0</span></button>
+  <button data-t="give">Boy ko dena<br><span id="c-give">0</span></button>
+  <button data-t="way">Raste mein<br><span id="c-way">0</span></button>
   <button data-t="all">Sab bill<br><span id="c-all">0</span></button>
 </div>
 
@@ -195,6 +206,8 @@ label{display:block;font-size:16px;font-weight:700;color:var(--mut);margin:12px 
   <label for="am">Bill amount (₹) <span style="color:var(--due)">*</span></label><input id="am" inputmode="decimal" autocomplete="off">
   <div class="row"><div><label for="no">Bill number</label><input id="no" autocomplete="off"></div><div><label for="mb">Mobile</label><input id="mb" inputmode="numeric" maxlength="10" autocomplete="off"></div></div>
   <div id="ci"></div>
+  <label for="pbA">Bill par chhapa purana baaki (agar ho)</label>
+  <div class="pbrow"><input id="pbA" inputmode="decimal" placeholder="₹" autocomplete="off"><select id="pbT" aria-label="Dr ya Cr"><option>Dr</option><option>Cr</option></select></div>
   <label for="by">Kaun le ja raha hai? (zaroori nahi)</label>
   <div class="chips" id="bych" style="margin-bottom:6px"></div>
   <input id="by" placeholder="Naam likhein ya upar se chunein" autocomplete="off">
@@ -272,6 +285,59 @@ label{display:block;font-size:16px;font-weight:700;color:var(--mut);margin:12px 
   <label for="rva">Kitne ka saman? (₹)</label><input id="rva" inputmode="decimal" autocomplete="off">
   <div class="msg" id="rvn"></div>
   <div class="row"><button id="rvx">Radd karein</button><button class="p" id="rvs">✅ Vaapsi save karein</button></div>
+</div></div>
+
+<!-- delivery boy ko dein -->
+<div class="ov" id="hv"><div class="sh">
+  <h2>🚶 Delivery boy ko dein</h2>
+  <div class="dl" id="hvi"></div>
+  <label for="hvn">Kaun le ja raha hai?</label>
+  <div class="chips" id="hvch" style="margin-bottom:6px"></div>
+  <input id="hvn" placeholder="Naam likhein ya upar se chunein" autocomplete="off">
+  <label for="hvc">Change ke liye khule paise diye? (zaroori nahi)</label>
+  <input id="hvc" inputmode="decimal" placeholder="₹" autocomplete="off">
+  <div class="msg" id="hvm"></div>
+  <div class="row"><button id="hvx">Radd karein</button><button class="p" id="hvs">✅ De diya</button></div>
+</div></div>
+
+<!-- delivery ka hisaab -->
+<div class="ov" id="dv"><div class="sh">
+  <h2>🚶 Delivery ka hisaab</h2>
+  <div class="dl" id="dvi"></div>
+  <label>Delivery hui?</label>
+  <div class="row"><button id="dvY" style="min-height:58px">✔ Deliver ho gaya</button><button id="dvN" style="min-height:58px">↩ Nahi hui</button></div>
+  <div id="dvP">
+    <label>Grahak se paisa?</label>
+    <div class="big3"><button id="dvp0">Nahi mila</button><button id="dvp1">Kuch laya</button><button id="dvp2">Poora laya</button></div>
+    <div id="dvAw" style="display:none"><label for="dvA">Kitna laya? (₹)</label><input id="dvA" inputmode="decimal" autocomplete="off"></div>
+    <div id="dvMw"><label>Kaise mila?</label><div class="mode2" id="dvM"><button class="cash" data-m="Cash"><i>💵</i>Cash</button><button class="onl" data-m="Online"><i>📱</i>Online</button></div></div>
+    <div id="dvWw" style="display:none"><label for="dvW">Baaki paisa kab dega? (zaroori nahi)</label><input type="date" id="dvW"></div>
+  </div>
+  <button id="dvC" style="width:100%;margin-top:10px;display:none"></button>
+  <div class="msg" id="dvn"></div>
+  <div class="row"><button id="dvx">Radd karein</button><button class="p" id="dvs">✅ Save karein</button></div>
+</div></div>
+
+<!-- bill badlein -->
+<div class="ov" id="eb"><div class="sh">
+  <h2>✏️ Bill badlein</h2>
+  <label for="ebn">Grahak ka naam</label><input id="ebn" autocomplete="off">
+  <label for="eba">Bill amount (₹)</label><input id="eba" inputmode="decimal" autocomplete="off">
+  <div class="row"><div><label for="ebo">Bill number</label><input id="ebo" autocomplete="off"></div><div><label for="ebm">Mobile</label><input id="ebm" inputmode="numeric" maxlength="10" autocomplete="off"></div></div>
+  <label for="ebp">Bill par chhapa purana baaki</label>
+  <div class="pbrow"><input id="ebp" inputmode="decimal" placeholder="₹" autocomplete="off"><select id="ebt" aria-label="Dr ya Cr"><option>Dr</option><option>Cr</option></select></div>
+  <label>Bill ki photo badlein (zaroori nahi)</label>
+  <div class="snaprow"><button id="ebc">📷 Camera</button><button id="ebg">🖼 Gallery</button></div>
+  <div class="msg" id="ebe"></div>
+  <div class="row"><button id="ebx">Radd karein</button><button class="p" id="ebs">✅ Save karein</button></div>
+</div></div>
+
+<!-- delivery boy ka hisaab -->
+<div class="ov" id="bh"><div class="sh">
+  <h2>🚶 Delivery boy ka hisaab</h2>
+  <label for="bhd">Tareekh</label><input type="date" id="bhd">
+  <div id="bhl"></div>
+  <button id="bhx" style="width:100%;margin-top:10px">Band karein</button>
 </div></div>
 
 <!-- calendar -->
@@ -389,13 +455,13 @@ label{display:block;font-size:16px;font-weight:700;color:var(--mut);margin:12px 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="config.js?v=13"></script>
-<script src="app-firebase.js?v=13"></script>
+<script src="config.js?v=14"></script>
+<script src="app-firebase.js?v=14"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
-let db=null,assets=null,sample=null,dl=null,bills=[],blob=null,tab='all',nbPay='none',nbMode='Cash',payId=null,payPart=false,payDone=false,payWhen=null,curId=null;
+let db=null,assets=null,sample=null,dl=null,bills=[],cxl=[],blob=null,tab='all',nbPay='none',nbMode='Cash',payId=null,payPart=false,payDone=false,payWhen=null,curId=null;
 const R=n=>'₹'+(Math.round((+n||0)*100)/100).toLocaleString('en-IN');
 const r2=n=>Math.round((+n||0)*100)/100;
 const pays=b=>Array.isArray(b.pays)?b.pays:[];
@@ -405,10 +471,11 @@ const retAmt=b=>rets(b).reduce((s,r)=>s+(+r.a||0),0);
 const net=b=>Math.max(0,r2((+b.amount||0)-retAmt(b)));
 const bal=b=>r2(net(b)-got(b));
 const due=b=>Math.max(0,bal(b));
-const mode=m=>/Cash|cash/i.test(m||'')?'Cash':'Online';
+const mode=m=>/cash/i.test(m||'')?'Cash':/^adv/i.test(m||'')?'Advance':'Online';
+const inPays=b=>pays(b).filter(p=>!/^adv/i.test(p.m||''));
 const norm=s=>String(s||'').replace(/\s+/g,'').toLowerCase();
 const digits=s=>String(s||'').replace(/\D/g,'');
-const find=id=>bills.find(b=>b.id===id);
+const find=id=>bills.find(b=>b.id===id)||cxl.find(b=>b.id===id);
 const d0=t=>{const x=new Date(t);x.setHours(0,0,0,0);return x.getTime()};
 const today=t=>{const a=d0(Date.now());return t>=a&&t<a+864e5};
 const tm=t=>new Date(t).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
@@ -424,12 +491,12 @@ function twoTap(btn,label,fn){btn.onclick=e=>{e.stopPropagation();if(btn.dataset
 const ckey=b=>digits(b.mobile).length>=10?'m'+digits(b.mobile).slice(-10):(norm(b.name)?'n'+norm(b.name):'');
 const sameCust=(b,x)=>{const k=ckey(b);return !!k&&ckey(x)===k};
 const otherDue=b=>bills.filter(x=>x.id!==b.id&&sameCust(b,x)&&due(x)>0);
-function payWithSettle(b,a,m,more){
+function payWithSettle(b,a,m,more,ex){ex=ex||{};
   const t=Date.now();let rest=r2(a-due(b)),spread=[];
   if(rest>0)for(const o of otherDue(b).sort((x,y)=>x.ts-y.ts)){if(rest<=0)break;const put=r2(Math.min(rest,due(o)));spread.push([o,put]);rest=r2(rest-put)}
   const thisA=r2(a-spread.reduce((s,x)=>s+x[1],0));
-  upd(b.id,{pays:[...pays(b),{a:thisA,m,t,...(spread.length?{set:spread.map(x=>x[0].no||'-').join(', ')}:{})}],...more});
-  spread.forEach(([o,put])=>upd(o.id,{pays:[...pays(o),{a:put,m,t,via:b.no||'-'}],due_on:due(o)-put>0.009?(o.due_on||null):null}));
+  upd(b.id,{pays:[...pays(b),{a:thisA,m,t,...ex,...(spread.length?{set:spread.map(x=>x[0].no||'-').join(', ')}:{})}],...more});
+  spread.forEach(([o,put])=>upd(o.id,{pays:[...pays(o),{a:put,m,t,...ex,via:b.no||'-'}],due_on:due(o)-put>0.009?(o.due_on||null):null}));
   return{thisA,spread};
 }
 function paidAt(b){const am=net(b);if(!am)return null;let s=0;for(const p of [...pays(b)].sort((x,y)=>(x.t||0)-(y.t||0))){s+=+p.a||0;if(s>=am-0.009)return p.t||b.ts}return null}
@@ -462,7 +529,7 @@ function promise(b){
 function statusChips(b,box){
   const k=kind(b);
   box.appendChild(el('span','chip '+k,k==='g'?'Rakam nahi daali':k==='k'?(bal(b)<0?(retAmt(b)>0?'Grahak ko '+R(-bal(b))+' wapas dena':'Poora aaya (+'+R(-bal(b))+')'):'✓ Poora paisa aaya'):k==='h'?R(got(b))+' aaya · '+R(due(b))+' baaki':'Paisa baaki '+R(due(b))));
-  box.appendChild(el('span','chip '+(b.done?'k':'w'),b.done?'✓ Deliver':'Delivery baaki'));
+  box.appendChild(el('span','chip '+(b.done?'k':'w'),b.done?'✓ Deliver':b.out?'🚶 '+(b.by||'Boy')+' ke paas':'🚶 Boy ko dena baaki'));
   if(retAmt(b)>0)box.appendChild(el('span','chip w','↩ Vaapsi −'+R(retAmt(b))));
 }
 let viewDay=null;
@@ -475,21 +542,22 @@ function render(){
   $('dnow').textContent=dTxt;
   $('vbar').classList.toggle('on',!isT);$('vbt').textContent='📅 '+new Date(vd()).toLocaleDateString('en-IN',{day:'numeric',month:'long'})+' ka hisaab';
   $('t1l').textContent=isT?'Aaj ke bill':'Din ke bill';$('t2l').textContent=isT?'Aaj aaya':'Din me aaya';
-  const T=bills.filter(b=>inView(b.ts)),TP=bills.flatMap(b=>pays(b).filter(p=>inView(p.t||b.ts)));
+  const T=bills.filter(b=>inView(b.ts)),TP=bills.flatMap(b=>inPays(b).filter(p=>inView(p.t||b.ts)));
   $('t1').textContent=T.length+(T.length===1?' bill':' bill');$('t1s').textContent=R(T.reduce((s,b)=>s+net(b),0));
   $('t2').textContent=R(TP.reduce((s,p)=>s+(+p.a||0),0));$('t2s').textContent=TP.length+(TP.length===1?' payment':' payment');
   const DU=bills.filter(b=>due(b)>0);
   $('t3').textContent=R(DU.reduce((s,b)=>s+due(b),0));$('t3s').textContent=DU.length+(DU.length===1?' bill':' bill');
-  const F={due:b=>due(b)>0,del:b=>!b.done,all:()=>true};
-  const base=q?bills:T;
-  for(const k in F)$('c-'+k).textContent=base.filter(F[k]).length;
+  const F={due:b=>due(b)>0,give:b=>!b.done&&!b.out,way:b=>!b.done&&!!b.out,all:()=>true};
+  const baseOf=k=>q?bills:k==='way'?bills:T,base=baseOf(tab);
+  for(const k in F)$('c-'+k).textContent=baseOf(k).filter(F[k]).length;
+  const CX=!q&&tab==='all'?cxl.filter(b=>inView(b.ts)):[];
   document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===tab));
   let list=base.filter(F[tab]).filter(b=>!q||[b.no,b.name,b.mobile,b.by].join(' ').toLowerCase().includes(q));
   if(tab==='due'){const lt=b=>b.due_on&&b.due_on<d0(Date.now()+864e5)?0:1;list=[...list].sort((x,y)=>lt(x)-lt(y))}
   const L=$('list');L.textContent='';
   if(q)L.appendChild(el('div','qnote','🔍 Sabhi dinon ke billon mein khoj rahe hain'));
   const dayW=isT?'Aaj':'Is din';
-  if(!list.length){L.appendChild(el('div','empty',q?'🔍\nKoi bill nahi mila.':!T.length?(isT?'🧾\nAaj abhi koi bill nahi bana.\nNeeche "+ Naya bill banayein" dabayein.':'🧾\nIs din koi bill nahi bana.'):tab==='due'?'🎉\n'+dayW+' ke billon mein kisi ka paisa baaki nahi.':tab==='del'?'🎉\n'+dayW+' ki saari delivery ho gayi.':'🧾\nKoi bill nahi.'));return}
+  if(!list.length&&!CX.length||!list.length&&tab!=='all'){L.appendChild(el('div','empty',q?'🔍\nKoi bill nahi mila.':!T.length?(isT?'🧾\nAaj abhi koi bill nahi bana.\nNeeche "+ Naya bill banayein" dabayein.':'🧾\nIs din koi bill nahi bana.'):tab==='due'?'🎉\n'+dayW+' ke billon mein kisi ka paisa baaki nahi.':tab==='give'?'🎉\n'+dayW+' ke saare bill delivery boy ko de diye (ya deliver ho gaye).':tab==='way'?'🚶\nAbhi koi bill raste mein nahi hai.':'🧾\nKoi bill nahi.'));if(!CX.length)return}
   list.forEach(b=>{
     const k=kind(b),c=el('div','bill '+k);
     c.onclick=()=>openDetail(b.id);
@@ -501,7 +569,9 @@ function render(){
     const ch=el('div','chips');statusChips(b,ch);c.appendChild(ch);
     const pr=promise(b);if(pr){const x=el('div','prom',pr.t);x.style.color=pr.c;c.appendChild(x)}
     let a=null;
-    if(due(b)>0){a=el('button','act p',k==='h'?'Baaki '+R(due(b))+' aaya':'Paisa aaya');a.onclick=e=>{e.stopPropagation();openPay(b.id)}}
+    if(b.out&&!b.done){a=el('button','act p','🚶 Delivery ka hisaab');a.onclick=e=>{e.stopPropagation();openDv(b.id)}}
+    else if(tab==='give'&&!b.done){a=el('button','act p','🚶 Boy ko dein');a.onclick=e=>{e.stopPropagation();openHv(b.id)}}
+    else if(due(b)>0){a=el('button','act p',k==='h'?'Baaki '+R(due(b))+' aaya':'Paisa aaya');a.onclick=e=>{e.stopPropagation();openPay(b.id)}}
     else if(!b.done&&+b.amount){a=el('button','act','✔ Deliver ho gaya');a.style.background='var(--okb)';a.style.color='var(--ok)';a.onclick=e=>{e.stopPropagation();upd(b.id,{done:true});toast('✔ Deliver mark hua')}}
     const row=el('div','brow');if(a)row.appendChild(a);
     const cl=callLink(b.mobile,'callb');if(cl)row.appendChild(cl);
@@ -509,6 +579,9 @@ function render(){
     const dx=el('button','delb','🗑');dx.setAttribute('aria-label','Bill delete karein');dx.onclick=e=>{e.stopPropagation();askDel(b.id)};row.appendChild(dx);c.appendChild(row);
     L.appendChild(c);
   });
+  if(CX.length){L.appendChild(el('div','qnote','🚫 Radd kiye gaye bill ('+CX.length+')'));CX.forEach(b=>{const c=el('div','bill cx');c.onclick=()=>openDetail(b.id);
+    const r1=el('div','b1'),mid=el('div');r1.appendChild(el('div','av','🚫'));mid.appendChild(el('div','n',b.name||'Naam nahi'));
+    mid.appendChild(el('span','m','#'+(b.no||'-')+' · Radd: '+tm(b.cx)));r1.append(mid,el('div','a',R(b.amount)));c.appendChild(r1);L.appendChild(c)})}
   if($('ls').classList.contains('on'))drawList();
 }
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;render()}};
@@ -541,7 +614,7 @@ function openCal(){const n=new Date(vd());calM=new Date(n.getFullYear(),n.getMon
 function drawCal(){
   const y=calM.getFullYear(),m=calM.getMonth(),first=new Date(y,m,1),days=new Date(y,m+1,0).getDate(),ms=first.getTime(),me=new Date(y,m+1,1).getTime(),now=d0(Date.now());
   $('cmt').textContent=first.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
-  const MB=bills.filter(b=>b.ts>=ms&&b.ts<me),MP=bills.flatMap(b=>pays(b).filter(p=>{const t=p.t||b.ts;return t>=ms&&t<me}));
+  const MB=bills.filter(b=>b.ts>=ms&&b.ts<me),MP=bills.flatMap(b=>inPays(b).filter(p=>{const t=p.t||b.ts;return t>=ms&&t<me}));
   const S=$('cms');S.textContent='';
   [['Is mahine bill',MB.length,''],['Kul rakam',R(MB.reduce((s,b)=>s+net(b),0)),''],['Aaya',R(MP.reduce((s,p)=>s+(+p.a||0),0)),'var(--ok)']].forEach(([t,v,c])=>{const d=el('div','',t),x=el('b','',v);if(c)x.style.color=c;d.appendChild(x);S.appendChild(d)});
   const G=$('cg');G.textContent='';
@@ -607,7 +680,7 @@ function drawCust(){
   box.appendChild(el('small','','(Time par = vaade ki tareekh tak, ya vaada na ho to 7 din me poora paisa)'));
   box.lastChild.style.cssText='display:block;color:var(--mut);font-size:13px;margin-top:4px';
   const ev={};const add=(t,o)=>{const k=d0(t);(ev[k]||(ev[k]=[])).push(o)};
-  c.bills.forEach(b=>{add(b.ts,{t:b.ts,k:'b',b});pays(b).forEach(p=>add(p.t||b.ts,{t:p.t||b.ts,k:'p',p,b}))});
+  c.bills.forEach(b=>{add(b.ts,{t:b.ts,k:'b',b});inPays(b).forEach(p=>add(p.t||b.ts,{t:p.t||b.ts,k:'p',p,b}))});
   const W=$('cud');W.textContent='';
   Object.keys(ev).map(Number).sort((a,b)=>b-a).forEach(day=>{
     const E=ev[day].sort((a,b)=>a.t-b.t),bl=E.filter(x=>x.k==='b').reduce((s,x)=>s+net(x.b),0),pl=E.filter(x=>x.k==='p').reduce((s,x)=>s+(+x.p.a||0),0);
@@ -626,7 +699,7 @@ function drawAn(){
   $('anp').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.p===anP));
   const now=d0(Date.now()),end=now+864e5;let st;
   if(anP==='all')st=bills.length?d0(Math.min(...bills.map(b=>b.ts))):now;else if(anP==='m'){const d=new Date();st=new Date(d.getFullYear(),d.getMonth(),1).getTime()}else st=now-(+anP-1)*864e5;
-  const inP=t=>t>=st&&t<end,B=bills.filter(b=>inP(b.ts)),P=bills.flatMap(b=>pays(b).filter(p=>inP(p.t||b.ts)).map(p=>({...p,b})));
+  const inP=t=>t>=st&&t<end,B=bills.filter(b=>inP(b.ts)),P=bills.flatMap(b=>inPays(b).filter(p=>inP(p.t||b.ts)).map(p=>({...p,b})));
   const sale=B.reduce((s,b)=>s+net(b),0),recv=P.reduce((s,p)=>s+(+p.a||0),0),cash=P.filter(p=>mode(p.m)==='Cash').reduce((s,p)=>s+(+p.a||0),0),bdue=B.reduce((s,b)=>s+due(b),0);
   const W=$('anb_');W.textContent='';
   const sec=t=>W.appendChild(el('div','sec',t));
@@ -725,7 +798,7 @@ function drawList(){
     $('lst').textContent='🧾 '+dayTxt+' ke bill';
     fillDay(a,S,L,'ls');
   }else{
-    const P=bills.flatMap(b=>pays(b).filter(p=>inD(p.t||b.ts)).map(p=>({...p,b}))).sort((x,y)=>(y.t||0)-(x.t||0));
+    const P=bills.flatMap(b=>inPays(b).filter(p=>inD(p.t||b.ts)).map(p=>({...p,b}))).sort((x,y)=>(y.t||0)-(x.t||0));
     const sum=f=>P.filter(f).reduce((s,p)=>s+(+p.a||0),0);
     $('lst').textContent='💰 '+dayTxt+' aaya paisa';
     box('Kul',R(sum(()=>true)));box('💵 Cash',R(sum(p=>mode(p.m)==='Cash')),'var(--cash)');box('📱 Online',R(sum(p=>mode(p.m)!=='Cash')),'var(--onl)');
@@ -767,7 +840,7 @@ $('nbA').oninput=nbHNote;$('am').oninput=nbHNote;
 $('pN').onclick=()=>setNbPay('none');$('pH').onclick=()=>setNbPay('part');$('pY').onclick=()=>setNbPay('full');
 $('add').onclick=()=>{
   if(!db){toast('Data save karne ki suvidha chalu nahi hai');return}
-  ['no','nm','mb','am','by','nbA'].forEach(i=>$(i).value='');blob=null;nbMode='Cash';setNbPay('none');msg('nbm','');msg('nbe','','bad');ciUp();
+  ['no','nm','mb','am','by','nbA','pbA'].forEach(i=>$(i).value='');$('pbT').value='Dr';blob=null;nbMode='Cash';setNbPay('none');msg('nbm','');msg('nbe','','bad');ciUp();
   const names=[...new Set(bills.map(b=>b.by).filter(Boolean))].slice(0,8),c=$('bych');c.textContent='';
   names.forEach(n=>{const x=el('button','',n);x.style.minHeight='44px';x.onclick=()=>{$('by').value=n;c.querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x))};c.appendChild(x)});
   sheet('nb',true);
@@ -782,8 +855,8 @@ $('f1').onchange=async e=>{
   if(!sample){msg('nbm','📷 Photo jud gayi. Baaki jaankari haath se bharein. (AI se bharne ke liye malik ⚙️ Settings me Gemini key daalein.)','good');return}
   msg('nbm','⏳ Bill padh rahe hain…');
   try{
-    const r=await sample.json('This is a photo of a bill from an Indian shop. Extract the following and reply with JSON only, nothing else: {"bill_no":"","name":"customer name","mobile":"10-digit mobile number, digits only","amount":"total bill amount, number only"}. Use an empty string for anything not found.',{images:[blob],cache:false});
-    $('no').value=r.bill_no||'';$('nm').value=r.name||'';$('mb').value=digits(r.mobile).slice(-10);$('am').value=String(r.amount||'').replace(/[^\d.]/g,'');ciUp();nbHNote();
+    const r=await sample.json('This is a photo of a bill from an Indian shop. Extract the following and reply with JSON only, nothing else: {"bill_no":"","name":"customer name","mobile":"10-digit mobile number, digits only","amount":"total bill amount, number only","pending":"previous/total pending or outstanding balance printed on the bill, number only","pending_type":"Dr or Cr, as printed next to the pending balance"}. Use an empty string for anything not found.',{images:[blob],cache:false});
+    $('no').value=r.bill_no||'';$('nm').value=r.name||'';$('mb').value=digits(r.mobile).slice(-10);$('am').value=String(r.amount||'').replace(/[^\d.]/g,'');$('pbA').value=String(r.pending||'').replace(/[^\d.]/g,'');$('pbT').value=/cr/i.test(r.pending_type||'')?'Cr':'Dr';ciUp();nbHNote();
     msg('nbm','✔ Bhar gaya — ek baar jaanch lein.','good');
   }catch(err){msg('nbm',err&&err.code==='rate_limited'?'Thodi der baad phir koshish karein, abhi haath se bharein.':'Photo padh nahi paaye, haath se bharein. (Photo phir bhi save hogi)'+(err&&err.userMsg?' — Galti: '+err.userMsg:''),'bad')}
 };
@@ -794,7 +867,8 @@ function ciUp(){
   box.style.display='block';
   if(!mine.length){box.textContent='🆕 Naya grahak';box.style.background='var(--blub)';box.style.color='var(--blu)';return}
   const B=mine.reduce((s,b)=>s+due(b),0);
-  box.textContent='🔁 Purana grahak · '+mine.length+' bill · '+(B>0?'⚠️ Pichhla baaki '+R(B):'✅ Koi baaki nahi');
+  const AV=mine.filter(b=>bal(b)<0).reduce((s,b)=>s-bal(b),0);
+  box.textContent='🔁 Purana grahak · '+mine.length+' bill · '+(B>0?'⚠️ Pichhla baaki '+R(B):'✅ Koi baaki nahi')+(AV>0?' · 💳 Advance '+R(AV)+' jama':'');
   box.style.background=B>0?'var(--dueb)':'var(--okb)';box.style.color=B>0?'var(--due)':'var(--ok)';
 }
 $('nm').addEventListener('input',ciUp);$('mb').addEventListener('input',ciUp);
@@ -812,7 +886,8 @@ $('nbs').onclick=async()=>{
   if(blob){if(assets){try{img=(await assets.upload(blob)).id}catch(_){imgFail=true}}else imgFail=true}
   const id='b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),now=Date.now();
   try{
-    const nb={id,no,name:nm,mobile:mb,amount:am,by,img,done:false,ts:now,due_on:null,pays:[]};
+    const pbA=parseFloat($('pbA').value)||0;
+    const nb={id,no,name:nm,mobile:mb,amount:am,by,out:by?now:null,chg:0,pb:pbA>0?{a:r2(pbA),t:$('pbT').value}:null,img,done:false,ts:now,due_on:null,pays:[]};
     let spread=[];
     if(pa>am){let rest=r2(pa-am);for(const o of otherDue(nb).sort((x,y)=>x.ts-y.ts)){if(rest<=0)break;const put=r2(Math.min(rest,due(o)));spread.push([o,put]);rest=r2(rest-put)}}
     const thisA=r2(pa-spread.reduce((s,x)=>s+x[1],0));
@@ -878,41 +953,168 @@ $('psx').onclick=()=>sheet('ps',false);
 function openDetail(id){curId=id;msg('dsm','');drawDetail();sheet('ds',true)}
 function drawDetail(){
   const b=find(curId);if(!b){sheet('ds',false);return}
+  if(b.cx)return drawCxDetail(b);
   $('dsn').textContent=(b.name||'Naam nahi')+' · '+R(net(b));
   const c=$('dsc');c.textContent='';statusChips(b,c);
   const i=$('dsi');i.textContent='';
   const pr=promise(b);if(pr){const x=el('div','',pr.t);x.style.cssText='font-weight:800;color:'+pr.c;i.appendChild(x)}
   i.appendChild(el('div','','🧾 Bill number: '+(b.no||'-')));
   if(b.mobile){const a=callLink(b.mobile,'callw','📞 Call karein · '+b.mobile);a.style.margin='4px 0 6px';i.appendChild(a);const w=waLink(b.mobile,waText(b),'waw',due(b)>0?'💬 WhatsApp par baaki ki yaad dilayein':'💬 WhatsApp par dhanyavaad bhejein');if(w){w.style.margin='0 0 6px';i.appendChild(w)}}
-  i.appendChild(el('div','','🚶 Le jaane wala: '+(b.by||'—')));
+  i.appendChild(el('div','','🚶 '+(b.done?'Deliver kiya: ':b.out?'Abhi le gaya: ':'Le jaane wala: ')+(b.by||'—')+(+b.chg>0?' · khule '+R(b.chg)+(b.chgb?' (wapas aa gaye)':' (wapas aane baaki)'):'')));
   i.appendChild(el('div','','🕒 '+tm(b.ts)));
   const key=digits(b.mobile).length>=10?x=>digits(x.mobile)===digits(b.mobile):x=>!!b.name&&norm(x.name)===norm(b.name);
   const other=bills.filter(x=>x.id!==b.id&&key(x)).reduce((s,x)=>s+due(x),0);
   if(other>0){const x=el('div','','⚠️ Is grahak ke dusre billon ka baaki: '+R(other));x.style.cssText='font-weight:800;color:var(--due)';i.appendChild(x)}
+  if(b.pb&&+b.pb.a){const cr=b.pb.t==='Cr';i.appendChild(el('div','','🧾 Bill par chhapa purana baaki: '+R(b.pb.a)+' '+(cr?'Cr (grahak ka jama)':'Dr (grahak par baaki)')));
+    if(!cr&&Math.abs(+b.pb.a-other)>1){const x=el('div','','⚠️ App mein purana baaki '+R(other)+' hai — ek baar milaan kar lein');x.style.cssText='font-weight:700;color:var(--pt)';i.appendChild(x)}}
   const h=$('dsh');h.textContent='';
   if(rets(b).length){h.appendChild(el('label','','Saman vaapsi (bill '+R(b.amount)+' → net '+R(net(b))+')'));rets(b).forEach(r=>{const x=el('div','',(r.d?'↩ '+r.d:'↩ Saman wapas')+' · −'+R(r.a)+' · '+dt(r.t||b.ts));x.style.cssText='background:var(--blub);color:var(--ink)';h.appendChild(x)})}
   if(pays(b).length)h.appendChild(el('label','','Paisa kab-kab aaya'));
-  pays(b).forEach(p=>h.appendChild(el('div',mode(p.m)==='Cash'?'c':'o',(mode(p.m)==='Cash'?'💵 ':'📱 ')+R(p.a)+' · '+mode(p.m)+' · '+dt(p.t||b.ts)+(p.via?' · bill #'+p.via+' ke saath aaya':'')+(p.set?' · baaki paisa #'+p.set+' me gaya':''))));
+  pays(b).forEach(p=>h.appendChild(mode(p.m)==='Advance'?el('div','o',(+p.a<0?'💳 '+R(-p.a)+' advance bill #'+(p.to||'-')+' mein gaya':'💳 '+R(p.a)+' advance se jama'+(p.from?' (bill #'+p.from+' se)':''))+' · '+dt(p.t||b.ts)):el('div',mode(p.m)==='Cash'?'c':'o',(mode(p.m)==='Cash'?'💵 ':'📱 ')+R(p.a)+' · '+mode(p.m)+' · '+dt(p.t||b.ts)+(p.by?' · 🚶 '+p.by+' laya':'')+(p.via?' · bill #'+p.via+' ke saath aaya':'')+(p.set?' · baaki paisa #'+p.set+' me gaya':''))));
   const g=$('dsb');g.textContent='';
   const add=(t,cls,fn,w)=>{const x=el('button',cls,t);if(w)x.classList.add('w');x.onclick=fn;g.appendChild(x);return x};
   if(due(b)>0)add('💰 Paisa aaya','p',()=>{sheet('ds',false);openPay(b.id)},1);
-  add(b.done?'↩ Delivery baaki karein':'✔ Deliver ho gaya',b.done?'':'p',()=>{upd(b.id,{done:!b.done})});
+  const AV=custAdv(b);if(due(b)>0&&AV>0)add('💳 Advance se jama karein ('+R(Math.min(AV,due(b)))+')','',()=>useAdv(b),1).style.cssText='border-color:var(--onl);color:var(--onl)';
+  if(!b.done){if(b.out)add('🚶 Delivery ka hisaab (boy wapas aaya)','p',()=>{sheet('ds',false);openDv(b.id)},1);else add('🚶 Delivery boy ko dein','',()=>{sheet('ds',false);openHv(b.id)},1)}
+  add(b.done?'↩ Delivery baaki karein':'✔ Deliver ho gaya',b.done?'':'p',()=>{upd(b.id,b.done?{done:false,out:null}:{done:true})});
+  add('✏️ Bill badlein','',()=>{sheet('ds',false);openEb(b.id)});
   if(ckey(b))add('👤 Grahak ki summary','',()=>{sheet('ds',false);openCust(ckey(b))},1);
   if(b.img)add('🖼 Photo dekhein','',()=>showImg(b.img));
   else{add('📷 Camera se photo','',()=>$('f2').click());add('🖼 Gallery se photo','',()=>$('f2g').click())}
   add('↩ Saman vaapsi','',()=>{sheet('ds',false);openRet(b.id)},1).style.cssText='border-color:var(--pt);color:var(--pt)';
   if(rets(b).length){const x=add('↩ Aakhri vaapsi hatayein','',null);twoTap(x,'↩ Aakhri vaapsi hatayein',()=>upd(b.id,{rets:rets(b).slice(0,-1)}))}
   if(pays(b).length){const x=add('↩ Aakhri payment hatayein','',null);twoTap(x,'↩ Aakhri payment hatayein',()=>upd(b.id,{pays:pays(b).slice(0,-1)}))}
+  const cxb=add('🚫 Bill radd karein','',null);cxb.style.color='var(--due)';
+  if(got(b)>0)cxb.onclick=()=>msg('dsm','⚠️ Is bill par '+R(got(b))+' aa chuka hai. Pehle "↩ Aakhri payment hatayein" se payment hatayein (ya grahak ko paisa lautayein), phir radd karein.','bad');
+  else twoTap(cxb,'🚫 Bill radd karein',()=>{upd(b.id,{cx:Date.now(),due_on:null});sheet('ds',false);toast('🚫 Bill radd ho gaya — "Sab bill" mein neeche dikhega')});
   const del=add('🗑 Bill delete karein','',()=>askDel(b.id));del.style.color='var(--due)';
   add('Band karein','',()=>sheet('ds',false),1);
 }
+function drawCxDetail(b){
+  $('dsn').textContent='🚫 '+(b.name||'Naam nahi')+' · '+R(b.amount);
+  const c=$('dsc');c.textContent='';c.appendChild(el('span','chip d','🚫 Radd kiya gaya bill'));
+  const i=$('dsi');i.textContent='';
+  i.appendChild(el('div','','🧾 Bill number: '+(b.no||'-')));i.appendChild(el('div','','🕒 Bana: '+tm(b.ts)));i.appendChild(el('div','','🚫 Radd kiya: '+tm(b.cx)));
+  i.appendChild(el('div','','Yeh bill kisi bhi hisaab, baaki ya report mein nahi juda hai.'));
+  $('dsh').textContent='';const g=$('dsb');g.textContent='';
+  const add=(t,cls,fn,w)=>{const x=el('button',cls,t);if(w)x.classList.add('w');x.onclick=fn;g.appendChild(x);return x};
+  add('↩ Bill wapas chalu karein','p',()=>{upd(b.id,{cx:null});sheet('ds',false);toast('✔ Bill wapas chalu ho gaya')},1);
+  if(b.img)add('🖼 Photo dekhein','',()=>showImg(b.img),1);
+  const del=add('🗑 Bill delete karein','',()=>askDel(b.id),1);del.style.color='var(--due)';
+  add('Band karein','',()=>sheet('ds',false),1);
+}
+/* ---------- advance ---------- */
+function custAdv(b){return bills.filter(x=>x.id!==b.id&&sameCust(b,x)&&bal(x)<0).reduce((s,x)=>s-bal(x),0)}
+function useAdv(b){
+  let need=due(b);const t=Date.now(),from=[];
+  for(const x of bills.filter(x=>x.id!==b.id&&sameCust(b,x)&&bal(x)<0).sort((p,q)=>p.ts-q.ts)){if(need<=0)break;const take=r2(Math.min(-bal(x),need));from.push(x.no||'-');need=r2(need-take);
+    upd(x.id,{pays:[...pays(x),{a:-take,m:'Advance',t,to:b.no||'-'}]})}
+  const tot=r2(due(b)-need);if(!(tot>0))return;
+  upd(b.id,{pays:[...pays(b),{a:tot,m:'Advance',t,from:from.join(', ')}],due_on:need>0?(b.due_on||null):null});
+  toast('💳 '+R(tot)+' advance se jama'+(need>0?' · '+R(need)+' baaki':' · hisaab poora'));
+}
+/* ---------- delivery boy ko dein ---------- */
+let hvId=null;
+function boyNames(){return [...new Set(bills.filter(b=>b.by).sort((x,y)=>(y.out||y.ts)-(x.out||x.ts)).map(b=>b.by))].slice(0,8)}
+function billHead(box,b){box.textContent='';const t=el('div','','#'+(b.no||'-')+' · '+(b.name||'Naam nahi')+' · '+R(net(b)));t.style.fontWeight='800';box.appendChild(t)}
+function openHv(id){const b=find(id);if(!b)return;hvId=id;const i=$('hvi');billHead(i,b);
+  i.appendChild(el('div','',due(b)>0?'💰 Grahak se lena hai: '+R(due(b)):'✅ Paisa pehle aa chuka hai — sirf saman dena hai'));
+  const O=otherDue(b).reduce((s,o)=>s+due(o),0);if(O>0)i.appendChild(el('div','','⚠️ Purana baaki bhi: '+R(O)));
+  if(b.pb&&+b.pb.a)i.appendChild(el('div','','🧾 Bill par chhapa baaki: '+R(b.pb.a)+' '+(b.pb.t||'Dr')));
+  $('hvn').value=b.by||'';$('hvc').value='';msg('hvm','');
+  const c=$('hvch');c.textContent='';boyNames().forEach(n=>{const x=el('button','',n);x.style.minHeight='44px';x.classList.toggle('on',n===b.by);x.onclick=()=>{$('hvn').value=n;c.querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x))};c.appendChild(x)});
+  sheet('hv',true)}
+$('hvx').onclick=()=>sheet('hv',false);
+$('hvs').onclick=()=>{const b=find(hvId),n=$('hvn').value.trim(),c=parseFloat($('hvc').value)||0;if(!b)return sheet('hv',false);
+  if(!n)return msg('hvm','Delivery boy ka naam bharein.','bad');
+  upd(b.id,{by:n,out:Date.now(),chg:c>0?r2(c):0,chgb:false});sheet('hv',false);toast('🚶 '+n+' ko de diya'+(c>0?' · khule '+R(c):''))};
+/* ---------- delivery ka hisaab ---------- */
+let dvId=null,dvOk=true,dvPay='full',dvMode='Cash',dvChg=true;
+function openDv(id){const b=find(id);if(!b)return;dvId=id;dvOk=true;dvPay=due(b)>0?'full':'none';dvMode='Cash';dvChg=true;
+  const i=$('dvi');billHead(i,b);
+  i.appendChild(el('div','','🚶 '+(b.by||'Delivery boy')+(b.out?' · le gaya '+tm(b.out):'')));
+  i.appendChild(el('div','',due(b)>0?'💰 Grahak se lena tha: '+R(due(b)):'✅ Paisa pehle aa chuka tha'));
+  const O=otherDue(b).reduce((s,o)=>s+due(o),0);if(O>0)i.appendChild(el('div','','⚠️ Purana baaki bhi '+R(O)+' — zyada laya to apne-aap usme jama hoga'));
+  $('dvA').value='';$('dvW').value='';drawDv();sheet('dv',true)}
+const dvAmt=b=>dvPay==='full'?due(b):dvPay==='part'?(parseFloat($('dvA').value)||0):0;
+function drawDv(){const b=find(dvId);if(!b)return;
+  $('dvY').classList.toggle('on',dvOk);$('dvN').classList.toggle('on',!dvOk);
+  $('dvP').style.display=dvOk&&due(b)>0?'':'none';
+  ['none','part','full'].forEach((k,n)=>$('dvp'+n).classList.toggle('on',k===dvPay));
+  $('dvp2').textContent='Poora laya '+R(due(b));
+  $('dvAw').style.display=dvPay==='part'?'':'none';$('dvMw').style.display=dvPay==='none'?'none':'';
+  const w=$('dvM');w.classList.add('dim');w.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x.dataset.m===dvMode));
+  $('dvWw').style.display=dvOk&&due(b)>0&&dvAmt(b)<due(b)?'':'none';
+  const cb=$('dvC');cb.style.display=+b.chg>0&&!b.chgb?'':'none';cb.textContent=(dvChg?'✓ ':'')+'Khule '+R(b.chg)+' wapas mil gaye';cb.classList.toggle('on',dvChg);
+  const a=dvAmt(b),d=r2(a-due(b)),O=otherDue(b).reduce((s,o)=>s+due(o),0);
+  if(!dvOk)msg('dvn','Bill wapas "Boy ko dena" mein chala jayega.','part');
+  else if(due(b)<=0)msg('dvn','');
+  else if(dvPay==='none')msg('dvn','⏳ Poora '+R(due(b))+' baaki rahega','part');
+  else if(!(a>0))msg('dvn','');
+  else if(d<0)msg('dvn',R(-d)+' baaki rahega','part');
+  else if(d===0)msg('dvn','✅ Poora paisa aa gaya','good');
+  else msg('dvn',O>0?'✅ '+R(Math.min(d,O))+' purane baaki mein jama hoga'+(d>O?' · '+R(d-O)+' advance':''):'⚠️ '+R(d)+' zyada aaya (advance mein jama hoga)',O>0?'good':'bad');
+}
+$('dvY').onclick=()=>{dvOk=true;drawDv()};$('dvN').onclick=()=>{dvOk=false;drawDv()};
+$('dvp0').onclick=()=>{dvPay='none';drawDv()};$('dvp1').onclick=()=>{dvPay='part';drawDv();setTimeout(()=>$('dvA').focus(),50)};$('dvp2').onclick=()=>{dvPay='full';drawDv()};
+$('dvA').oninput=drawDv;$('dvC').onclick=()=>{dvChg=!dvChg;drawDv()};
+$('dvM').onclick=e=>{const x=e.target.closest('button');if(x){dvMode=x.dataset.m;drawDv()}};
+$('dvx').onclick=()=>sheet('dv',false);
+$('dvs').onclick=()=>{const b=find(dvId);if(!b)return sheet('dv',false);
+  const ch=+b.chg>0&&!b.chgb&&dvChg?{chgb:true}:{};
+  if(!dvOk){upd(b.id,{out:null,...ch});sheet('dv',false);toast('↩ Delivery nahi hui — bill "Boy ko dena" mein wapas');return}
+  const more={done:true,...ch};
+  if(due(b)<=0||dvPay==='none'){if(due(b)>0&&$('dvW').value)more.due_on=parseDay($('dvW').value);upd(b.id,more);sheet('dv',false);toast('✔ Deliver ho gaya'+(due(b)>0?' · '+R(due(b))+' baaki':''));return}
+  const a=dvAmt(b);if(!(a>0))return msg('dvn','Kitna paisa laya, yeh bharein.','bad');
+  const left=r2(due(b)-a);more.due_on=left>0?($('dvW').value?parseDay($('dvW').value):(b.due_on||null)):null;
+  const r=payWithSettle(b,a,dvMode,more,{by:b.by||''});sheet('dv',false);
+  toast('✔ Deliver · '+R(a)+' '+dvMode+' mila'+(left>0?' · '+R(left)+' baaki':r.spread.length?' · '+r.spread.length+' purana bill bhi settle':''))};
+/* ---------- bill badlein ---------- */
+function openEb(id){const b=find(id);if(!b)return;curId=id;
+  $('ebn').value=b.name||'';$('eba').value=b.amount||'';$('ebo').value=b.no||'';$('ebm').value=b.mobile||'';
+  $('ebp').value=b.pb&&+b.pb.a?b.pb.a:'';$('ebt').value=b.pb&&b.pb.t==='Cr'?'Cr':'Dr';msg('ebe','');sheet('eb',true)}
+$('ebc').onclick=()=>$('f2').click();$('ebg').onclick=()=>$('f2g').click();
+$('ebx').onclick=()=>sheet('eb',false);
+$('ebs').onclick=()=>{const b=find(curId);if(!b)return sheet('eb',false);
+  const no=$('ebo').value.trim(),nm=$('ebn').value.trim(),mb=digits($('ebm').value).slice(-10),am=parseFloat($('eba').value),pa=parseFloat($('ebp').value)||0;
+  if(!no&&!nm)return msg('ebe','Grahak ka naam ya bill number bharein.','bad');
+  if(!(am>0))return msg('ebe','Bill amount bharein.','bad');
+  if(am<retAmt(b))return msg('ebe','⚠️ Amount saman vaapsi ('+R(retAmt(b))+') se kam nahi ho sakta.','bad');
+  const dup=no&&bills.find(x=>x.id!==b.id&&norm(x.no)===norm(no));
+  if(dup)return msg('ebe','⚠️ Bill no. '+dup.no+' pehle se save hai ('+(dup.name||'Naam nahi')+').','bad');
+  const u={no,name:nm,mobile:mb,amount:r2(am),pb:pa>0?{a:r2(pa),t:$('ebt').value}:null};
+  if(Math.max(0,r2(am-retAmt(b)))-got(b)<=0)u.due_on=null;
+  upd(b.id,u);sheet('eb',false);toast('✏️ Bill badal gaya'+(r2(am)!==r2(b.amount)?' · '+R(b.amount)+' → '+R(am):''))};
+/* ---------- delivery boy ka hisaab ---------- */
+function openBh(){$('bhd').value=ymd(new Date(vd()));drawBh();sheet('bh',true)}
+function drawBh(){
+  const a=parseDay($('bhd').value||ymd(new Date())),inD=t=>t>=a&&t<a+864e5,L=$('bhl');L.textContent='';
+  const sum=(x,f)=>x.reduce((s,y)=>s+(+f(y)||0),0);
+  const rows=[...new Set(bills.filter(b=>b.by).map(b=>b.by))].map(n=>{
+    const mine=bills.filter(b=>b.by===n),took=mine.filter(b=>inD(b.out||b.ts));
+    const P=bills.flatMap(b=>inPays(b).filter(p=>p.by===n&&inD(p.t||b.ts)));
+    const way=mine.filter(b=>b.out&&!b.done),chgOpen=sum(mine.filter(b=>+b.chg>0&&!b.chgb),b=>b.chg);
+    return{n,took,way,chgOpen,chg:sum(took,b=>b.chg),cash:sum(P.filter(p=>mode(p.m)==='Cash'),p=>p.a),onl:sum(P.filter(p=>mode(p.m)==='Online'),p=>p.a),del:took.filter(b=>b.done).length}
+  }).filter(r=>r.took.length||r.cash||r.onl||r.way.length||r.chgOpen);
+  if(!rows.length){L.appendChild(el('div','empty','🚶\nIs din kisi delivery boy ka hisaab nahi hai.\nBill kholkar "🚶 Delivery boy ko dein" dabayein.'));return}
+  rows.forEach(r=>{const c=el('div','dl');const h=el('div','','🚶 '+r.n);h.style.cssText='font-weight:800;font-size:21px';c.appendChild(h);
+    c.appendChild(el('div','','🧾 Le gaya: '+r.took.length+' bill · '+R(sum(r.took,net))));
+    c.appendChild(el('div','','✔ Deliver hue: '+r.took.filter(b=>b.done).length+(r.way.length?' · 🚶 Abhi raste mein: '+r.way.length:'')));
+    c.appendChild(el('div','','💵 Cash laya: '+R(r.cash)+(r.onl?' · 📱 Online mila: '+R(r.onl):'')));
+    if(r.chg||r.chgOpen)c.appendChild(el('div','','🪙 Khule paise diye: '+R(r.chg)+(r.chgOpen?' · wapas aane baaki: '+R(r.chgOpen):' · sab wapas aa gaye')));
+    c.appendChild(el('div','bhtot','Dukaan mein jama karne hain: '+R(r.cash+r.chgOpen)));
+    r.way.forEach(b=>{const x=el('button','bhw','🚶 #'+(b.no||'-')+' · '+(b.name||'Naam nahi')+(due(b)>0?' · lena '+R(due(b)):' · paisa aa chuka')+' ›');x.onclick=()=>{sheet('bh',false);openDv(b.id)};c.appendChild(x)});
+    L.appendChild(c)});
+}
+$('bhd').onchange=drawBh;$('bhx').onclick=()=>sheet('bh',false);$('boyb').onclick=openBh;
 $('f2g').onchange=e=>$('f2').onchange(e);
 $('f2').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';const b=find(curId);if(!f||!b)return;
-  if(!assets)return msg('dsm','Photo save karne ki suvidha uplabdh nahi hai.','bad');
-  msg('dsm','⏳ Photo save ho rahi hai…');
-  try{const u=await assets.upload(await toBlob(f));await db.collection('bills').doc(b.id).update({img:u.id});msg('dsm','✔ Photo jud gayi','good')}
-  catch(_){msg('dsm','Photo save nahi hui, phir koshish karein.','bad')}
+  const M=$('eb').classList.contains('on')?'ebe':'dsm';
+  if(!assets)return msg(M,'Photo save karne ki suvidha uplabdh nahi hai.','bad');
+  msg(M,'⏳ Photo save ho rahi hai…');
+  try{const u=await assets.upload(await toBlob(f));await db.collection('bills').doc(b.id).update({img:u.id});msg(M,'✔ Photo jud gayi','good')}
+  catch(_){msg(M,'Photo save nahi hui, phir koshish karein.','bad')}
 };
 function showImg(id){$('imm').textContent='⏳ Photo khul rahi hai…';const im=$('im');im.removeAttribute('src');sheet('is',true);window.__getPhoto(id).then(d=>{if(!d){$('imm').textContent='Photo nahi mili.';return}im.onload=()=>{$('imm').textContent=''};im.onerror=()=>{$('imm').textContent='Photo nahi khul paayi.'};im.src=d}).catch(()=>{$('imm').textContent='Photo nahi khul paayi (net check karein).'})}
 $('isx').onclick=()=>{sheet('is',false);$('im').removeAttribute('src')};
@@ -920,10 +1122,10 @@ $('isx').onclick=()=>{sheet('is',false);$('im').removeAttribute('src')};
 /* ---------- Report ---------- */
 function range(){const v=$('rd').value||ymd(new Date()),a=parseDay(v);return{v,a,inD:t=>t>=a&&t<a+864e5}}
 function report(){
-  const {a,inD}=range(),day=bills.filter(b=>inD(b.ts)),P=bills.flatMap(b=>pays(b).filter(p=>inD(p.t||b.ts)).map(p=>({...p,b})));
+  const {a,inD}=range(),day=bills.filter(b=>inD(b.ts)),P=bills.flatMap(b=>inPays(b).filter(p=>inD(p.t||b.ts)).map(p=>({...p,b})));
   const sum=(x,f)=>x.reduce((s,y)=>s+(+f(y)||0),0);
   const L=['📋 *Bill report — '+new Date(a).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})+'*','━━━━━━━━━━━━',
-    'Kul bill: '+day.length+' | '+R(sum(day,net)),'Deliver hue: '+day.filter(b=>b.done).length+' | Delivery baaki: '+day.filter(b=>!b.done).length,'',
+    'Kul bill: '+day.length+' | '+R(sum(day,net)),'Deliver hue: '+day.filter(b=>b.done).length+' | Raste mein: '+day.filter(b=>!b.done&&b.out).length+' | Boy ko dena: '+day.filter(b=>!b.done&&!b.out).length,...(cxl.some(b=>inD(b.ts))?['Radd bill: '+cxl.filter(b=>inD(b.ts)).length]:[]),'',
     '*💰 Paisa aaya: '+R(sum(P,p=>p.a))+'*','💵 Cash: '+R(sum(P.filter(p=>mode(p.m)==='Cash'),p=>p.a)),'📱 Online: '+R(sum(P.filter(p=>mode(p.m)!=='Cash'),p=>p.a))];
   const RT=bills.flatMap(b=>rets(b).filter(r=>inD(r.t||b.ts)).map(r=>({...r,b})));
   if(RT.length){L.push('','*↩ Saman vaapsi: '+R(sum(RT,r=>r.a))+'*');RT.forEach(r=>L.push('#'+(r.b.no||'-')+' '+(r.b.name||'')+' — '+(r.d||'saman')+' '+R(r.a)))}
@@ -931,8 +1133,9 @@ function report(){
   L.push('','*⏳ Is din ke bill jinka paisa baaki hai*');
   un.forEach(b=>L.push('#'+(b.no||'-')+' '+(b.name||'')+(b.mobile?' ('+b.mobile+')':'')+' — baaki '+R(due(b))+(got(b)>0?' (aaya '+R(got(b))+')':'')+(b.due_on?' · dega '+dt(b.due_on):'')));
   if(!un.length)L.push('Koi nahi ✅');
-  const by={};day.forEach(b=>{if(!b.by)return;const o=by[b.by]||(by[b.by]={n:0,a:0,g:0});o.n++;o.a+=net(b);o.g+=got(b)});
-  if(Object.keys(by).length){L.push('','*🚶 Delivery*');Object.keys(by).forEach(k=>L.push(k+': '+by[k].n+' bill | '+R(by[k].a)+' | aaya '+R(by[k].g)))}
+  const by={};day.forEach(b=>{if(!b.by)return;const o=by[b.by]||(by[b.by]={n:0,a:0,c:0});o.n++;o.a+=net(b)});
+  P.forEach(p=>{if(p.by&&mode(p.m)==='Cash'){const o=by[p.by]||(by[p.by]={n:0,a:0,c:0});o.c+=+p.a||0}});
+  if(Object.keys(by).length){L.push('','*🚶 Delivery boy*');Object.keys(by).forEach(k=>L.push(k+': '+by[k].n+' bill | '+R(by[k].a)+' | cash laya '+R(by[k].c)))}
   L.push('━━━━━━━━━━━━','Sabhi billon ka kul baaki: '+R(sum(bills,due)));
   const t=L.join('\n');$('rt').value=t;$('wa').href='https://wa.me/?text='+encodeURIComponent(t);msg('rm','');
 }
@@ -957,9 +1160,9 @@ $('rbk').onclick=async()=>{
 $('rxl').onclick=async()=>{
   if(typeof XLSX==='undefined')return msg('rm','Excel ki suvidha load nahi hui, page refresh karein.','bad');
   if(!dl)return msg('rm','Yahan download ki suvidha uplabdh nahi hai.','bad');
-  const {v,inD}=range(),day=bills.filter(b=>inD(b.ts)),P=bills.flatMap(b=>pays(b).filter(p=>inD(p.t||b.ts)).map(p=>({...p,b})));
-  const B=[['Bill number','Grahak','Mobile','Bill amount','Saman vaapsi','Net bill','Aaya','Baaki','Baaki kab dega','Le jaane wala','Delivery','Samay'],...day.map(b=>[b.no||'',b.name||'',String(b.mobile||''),+b.amount||0,retAmt(b),net(b),got(b),due(b),b.due_on&&due(b)>0?dt(b.due_on):'',b.by||'',b.done?'Ho gayi':'Baaki',tm(b.ts)])];
-  const Pa=[['Samay','Bill number','Grahak','Rakam','Cash/Online'],...P.map(p=>[tm(p.t||p.b.ts),p.b.no||'',p.b.name||'',+p.a||0,mode(p.m)])];
+  const {v,inD}=range(),day=bills.filter(b=>inD(b.ts)),P=bills.flatMap(b=>inPays(b).filter(p=>inD(p.t||b.ts)).map(p=>({...p,b})));
+  const B=[['Bill number','Grahak','Mobile','Bill amount','Saman vaapsi','Net bill','Aaya','Baaki','Baaki kab dega','Le jaane wala','Delivery','Bill par chhapa baaki','Samay'],...day.map(b=>[b.no||'',b.name||'',String(b.mobile||''),+b.amount||0,retAmt(b),net(b),got(b),due(b),b.due_on&&due(b)>0?dt(b.due_on):'',b.by||'',b.done?'Ho gayi':b.out?'Raste mein':'Boy ko dena',b.pb&&+b.pb.a?b.pb.a+' '+(b.pb.t||'Dr'):'',tm(b.ts)])];
+  const Pa=[['Samay','Bill number','Grahak','Rakam','Cash/Online','Delivery boy'],...P.map(p=>[tm(p.t||p.b.ts),p.b.no||'',p.b.name||'',+p.a||0,mode(p.m),p.by||''])];
   const U=[['Bill number','Grahak','Mobile','Net bill','Aaya','Baaki','Baaki kab dega','Tareekh'],...bills.filter(b=>due(b)>0).map(b=>[b.no||'',b.name||'',String(b.mobile||''),net(b),got(b),due(b),b.due_on?dt(b.due_on):'',dt(b.ts)])];
   const wb=XLSX.utils.book_new();
   [['Bill',B],['Payment',Pa],['Saman vaapsi',[['Samay','Bill number','Grahak','Saman','Kitne ka'],...bills.flatMap(b=>rets(b).filter(r=>inD(r.t||b.ts)).map(r=>[tm(r.t||b.ts),b.no||'',b.name||'',r.d||'',+r.a||0]))]],['Sabhi baaki',U]].forEach(([n,a])=>{const ws=XLSX.utils.aoa_to_sheet(a);ws['!cols']=a[0].map(()=>({wch:16}));XLSX.utils.book_append_sheet(wb,ws,n)});
@@ -979,7 +1182,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
   if(!db){$('list').textContent='';$('list').appendChild(el('div','empty','Database nahi khula. App band karke dobara kholein.'));return}
   const timer=setTimeout(()=>{if(!bills.length)render()},10000);
   db.collection('bills').orderBy('ts','desc').onSnapshot(s=>{
-    clearTimeout(timer);bills=s.docs.map(d=>({id:d.id,...d.data()}));render();
+    clearTimeout(timer);const all=s.docs.map(d=>({id:d.id,...d.data()}));bills=all.filter(b=>!b.cx);cxl=all.filter(b=>b.cx);render();
+    if($('bh').classList.contains('on'))drawBh();if($('dv').classList.contains('on'))drawDv();
     if($('ds').classList.contains('on'))drawDetail();
     if($('cal').classList.contains('on'))drawCal();
     if($('cs').classList.contains('on'))drawCustList();if($('cu').classList.contains('on'))drawCust();if($('an').classList.contains('on'))drawAn();
